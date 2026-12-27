@@ -13,7 +13,7 @@ FetchContent_Declare(nlohmann_json
 FetchContent_MakeAvailable(nlohmann_json)
 collect_license(nlohmann-json ${nlohmann_json_SOURCE_DIR}/LICENSE.MIT)
 
-if(BOARDCHECK_ONNX)
+if(BOARDCHECK_ONNX OR BOARDCHECK_TESTS)
   set(YAML_CPP_BUILD_TOOLS OFF)
   set(YAML_CPP_INSTALL OFF)
   FetchContent_Declare(yaml-cpp
@@ -47,4 +47,12 @@ if(BOARDCHECK_MICRO)
   collect_license(tensorflow-lite-micro ${tflite_micro_SOURCE_DIR}/LICENSE)
   collect_license(flatbuffers ${tflite_micro_SOURCE_DIR}/third_party/flatbuffers/LICENSE)
   collect_license(kissfft ${tflite_micro_SOURCE_DIR}/third_party/kissfft/COPYING)
+endif()
+
+if(BOARDCHECK_TESTS)
+  set(DOCTEST_WITH_TESTS OFF)
+  FetchContent_Declare(doctest
+    GIT_REPOSITORY https://github.com/doctest/doctest.git
+    GIT_TAG v2.4.12 GIT_SHALLOW TRUE)
+  FetchContent_MakeAvailable(doctest)
 endif()
