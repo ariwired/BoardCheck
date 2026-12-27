@@ -13,7 +13,7 @@ FetchContent_Declare(nlohmann_json
 FetchContent_MakeAvailable(nlohmann_json)
 collect_license(nlohmann-json ${nlohmann_json_SOURCE_DIR}/LICENSE.MIT)
 
-if(BOARDCHECK_ONNX OR BOARDCHECK_TESTS)
+if(BOARDCHECK_GUI OR BOARDCHECK_ONNX OR BOARDCHECK_TESTS)
   set(YAML_CPP_BUILD_TOOLS OFF)
   set(YAML_CPP_INSTALL OFF)
   FetchContent_Declare(yaml-cpp
@@ -21,6 +21,19 @@ if(BOARDCHECK_ONNX OR BOARDCHECK_TESTS)
     GIT_TAG yaml-cpp-0.9.0 GIT_SHALLOW TRUE)
   FetchContent_MakeAvailable(yaml-cpp)
   collect_license(yaml-cpp ${yaml-cpp_SOURCE_DIR}/LICENSE)
+endif()
+
+if(BOARDCHECK_GUI)
+  set(FLTK_BUILD_TEST OFF)
+  set(FLTK_BUILD_FLUID OFF)
+  set(FLTK_BUILD_FLTK_OPTIONS OFF)
+  set(FLTK_BUILD_GL OFF)
+  set(FLTK_BACKEND_WAYLAND OFF)
+  FetchContent_Declare(fltk
+    GIT_REPOSITORY https://github.com/fltk/fltk.git
+    GIT_TAG release-1.4.5 GIT_SHALLOW TRUE)
+  FetchContent_MakeAvailable(fltk)
+  collect_license(fltk ${fltk_SOURCE_DIR}/COPYING)
 endif()
 
 if(BOARDCHECK_ONNX)
