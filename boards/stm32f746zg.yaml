@@ -1,0 +1,27 @@
+kind: microcontroller
+name: STM32F746ZG (Nucleo)
+flash_kb: 1024
+firmware_flash_kb: 128
+ram_kb: 320
+firmware_ram_kb: 8
+active_power_mw: 442
+speed:
+  method: references
+  source: >-
+    Banbury et al., MicroNets (MLSys 2021), tabela 4, com CMSIS-NN. O artigo conta cada
+    multiplicação-soma como duas operações; aqui os valores já estão divididos por dois.
+  margin: 1.3
+  references:
+    - {model: MicroNet-KWS-L, million_macs: 64.5, milliseconds: 610}
+    - {model: MicroNet-KWS-M, million_macs: 15.3, milliseconds: 187}
+    - {model: MicroNet-KWS-S, million_macs: 8.2, milliseconds: 109}
+    - {model: MicroNet-VWW-1, million_macs: 67.95, milliseconds: 1133}
+    - {model: MicroNet-VWW-2, million_macs: 2.65, milliseconds: 79}
+    - {model: MicroNet-VWW-3, million_macs: 22.6, milliseconds: 467}
+    - {model: MicroNet-VWW-4, million_macs: 18.85, milliseconds: 310}
+    - {model: MicroNet-AD-M, million_macs: 62.35, milliseconds: 608}
+    - {model: DSCNN-L, million_macs: 53.6, milliseconds: 515}
+    - {model: DSCNN-M, million_macs: 18.65, milliseconds: 219}
+    - {model: DSCNN-S, million_macs: 3.55, milliseconds: 58}
+    - {model: MobileNetV2-M, million_macs: 29.63, milliseconds: 330}
+    - {model: MobileNetV2-S, million_macs: 8.05, milliseconds: 120}

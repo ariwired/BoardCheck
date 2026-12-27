@@ -1,0 +1,14 @@
+kind: microcontroller
+name: ESP32-S3 (N8R8)
+flash_kb: 8192
+firmware_flash_kb: 1024
+ram_kb: 512
+firmware_ram_kb: 256
+external_ram_kb: 8192
+accelerator_scratch_kb: 60
+speed:
+  method: references
+  source: README do esp-tflite-micro, exemplo person_detection com ESP-NN a 240 MHz.
+  margin: 2.0
+  references:
+    - {model: person_detect int8, million_macs: 7.158, milliseconds: 54}

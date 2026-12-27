@@ -1,0 +1,14 @@
+kind: linux
+name: Raspberry Pi 5
+cpu: cortex-a76
+ram_options_mb: [1024, 2048, 4096, 8192, 16384]
+system_reserved_mb: 512
+speed:
+  method: references
+  source: >-
+    YOLOv8 em ONNX: guia de Raspberry Pi da Ultralytics, 640 px. Só há redes YOLO aqui,
+    por isso a margem é maior: outras arquiteturas podem fugir da faixa.
+  margin: 2.0
+  references:
+    - {model: YOLOv8n, million_macs: 4372, milliseconds: 198.69}
+    - {model: YOLOv8s, million_macs: 14301, milliseconds: 451.37}

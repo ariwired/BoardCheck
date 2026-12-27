@@ -1,0 +1,12 @@
+kind: microcontroller
+name: ESP32 (WROOM-32)
+flash_kb: 4096
+firmware_flash_kb: 1024
+ram_kb: 320
+firmware_ram_kb: 160
+speed:
+  method: references
+  source: README do esp-tflite-micro, exemplo person_detection com ESP-NN a 240 MHz.
+  margin: 2.0
+  references:
+    - {model: person_detect int8, million_macs: 7.158, milliseconds: 380}
