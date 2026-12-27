@@ -15,9 +15,7 @@ namespace boardcheck {
 
 namespace {
 
-/// Larger networks do not improve the prediction and would keep a slow board busy for long.
 constexpr std::int64_t LARGEST_NETWORK_MACS = 500'000'000;
-/// The first version with LayerNormalization.
 constexpr int ONNX_OPSET = 17;
 constexpr bool DATA_IS_EXTERNAL = false;
 constexpr std::int64_t CLASSES = 1000;
@@ -119,7 +117,7 @@ public:
     void softmax() { addNode("Softmax", {current_.name}, current_.shape); }
 
     /// Declares a second domain, com.microsoft, for the operations that ONNX Runtime creates when
-    /// it fuses others.
+    /// it fuses others. The opset is the first one with LayerNormalization.
     Ort::Model build() {
         std::vector<Ort::ValueInfo> inputs, outputs;
         inputs.push_back(valueInfo(input_));

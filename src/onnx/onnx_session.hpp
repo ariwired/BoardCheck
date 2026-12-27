@@ -27,11 +27,12 @@ Ort::SessionOptions profilingOptions();
 /// the time, but not the layers.
 Ort::SessionOptions describingOptions();
 
-/// One of the model's inputs, with a size it can run with.
+/// One of the model's inputs. In `shape`, the dimensions that the model leaves open are already
+/// filled: 1 for the batch and the image side for the others.
 struct ModelInput {
     std::string name;
     ONNXTensorElementDataType type;
-    Shape shape;  ///< Variable dimensions replaced: batch by 1, others by the image side.
+    Shape shape;
 };
 
 /// `imageSize` is the side used where the model accepts any size.
@@ -44,9 +45,10 @@ std::vector<Ort::Value> randomValues(const std::vector<ModelInput>& inputs, std:
 std::vector<Ort::Value> run(Ort::Session& session, const std::vector<ModelInput>& inputs,
                             const std::vector<Ort::Value>& values);
 
-/// A layer as ONNX Runtime ran it, with the time of each repetition.
+/// A layer as ONNX Runtime ran it, with the time of each repetition. `description` is in the format
+/// that parseLayer reads.
 struct ProfiledLayer {
-    nlohmann::json description;  ///< In the format parseLayer reads.
+    nlohmann::json description;
     std::vector<double> seconds;
 };
 

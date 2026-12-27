@@ -1,8 +1,9 @@
 /// @file
 /// boardcheck-probe: runs an ONNX model and reports what it saw.
 ///
-/// The same code is compiled for the PC and for ARM64. It is separate from the window so that
-/// a broken model crashes only the probe, and not the whole BoardCheck.
+/// The same code is compiled for the PC and for ARM64. It is separate from the window so that a
+/// broken model crashes only the probe, and not the whole BoardCheck. On Windows, the entry point
+/// is wmain, which receives paths with accents undamaged.
 ///
 ///   boardcheck-probe describe MODEL IMAGE_SIDE          -> layers, as JSON
 ///   boardcheck-probe run      MODEL IMAGE_SIDE FILE     -> memory, as JSON; answers, in FILE
@@ -39,7 +40,7 @@ double peakMemoryMb() {
         double kilobytes = 0;
         if (field == "VmHWM:" && status >> kilobytes) return kilobytes / 1024.0;
     }
-    throw std::runtime_error("O sistema não informou a memória usada.");
+    throw std::runtime_error("The system did not report the memory used.");
 #endif
 }
 
@@ -117,8 +118,8 @@ nlohmann::json measure(const Ort::Env& environment, const std::filesystem::path&
 
 int runCommand(const std::vector<std::filesystem::path>& arguments) {
     if (arguments.size() < 4) {
-        std::cerr << "Uso: boardcheck-probe describe MODELO LADO\n"
-                     "     boardcheck-probe run MODELO LADO ARQUIVO_DE_SAIDA\n";
+        std::cerr << "Usage: boardcheck-probe describe MODEL IMAGE_SIDE\n"
+                     "       boardcheck-probe run MODEL IMAGE_SIDE OUTPUT_FILE\n";
         return 2;
     }
     const std::filesystem::path& model = arguments[2];
@@ -134,7 +135,6 @@ int runCommand(const std::vector<std::filesystem::path>& arguments) {
 
 }
 
-/// On Windows, wmain is the entry point that receives paths with accents undamaged.
 #ifdef _WIN32
 int wmain(int count, wchar_t** arguments) {
 #else
