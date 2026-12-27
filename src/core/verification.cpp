@@ -19,11 +19,11 @@ constexpr std::int64_t KB = 1024;
 constexpr std::int64_t MB = 1024 * KB;
 constexpr auto PROBE_TIMEOUT = 10min;
 
-/// Memory of a C++ program with ONNX Runtime 1.23.2, before it opens a model.
-/// 16 MB were measured on Linux. The other 12 MB are slack, because Windows counted about
-/// 10 MB less than emulated ARM64 for the same models.
 constexpr double ONNX_RUNTIME_MB = 28;
 
+/// Adds the memory that a C++ program with ONNX Runtime 1.23.2 takes before it opens a model. Of
+/// its 28 MB, 16 were measured on Linux. The other 12 are slack, because Windows counted about 10
+/// MB less than emulated ARM64 for the same models.
 MemoryUse linuxRamUse(const VerificationRequest& request, double modelMemoryMb) {
     const double neededMb = ONNX_RUNTIME_MB + modelMemoryMb;
     return {"RAM", request.ramMb * MB, request.board.linux()->systemReservedMb * MB,
@@ -37,23 +37,24 @@ Report verifyOnLinuxBoard(const VerificationRequest& request, const Verification
     const TemporaryFolder folder;
     Report report;
 
-    context.onProgress("Lendo as camadas do modelo");
+    context.onProgress("Reading the model's layers");
     const ProcessResult description =
         runHelper({probe, "describe", model, imageSize}, PROBE_TIMEOUT, context);
     if (!description.succeeded()) {
-        report.checks.push_back({"Modelo", Status::Problem,
-                                 "O ONNX Runtime não conseguiu rodar este arquivo nem no PC."});
+        report.checks.push_back({"Model", Status::Problem,
+                                 "ONNX Runtime could not run this file, not even on the PC."});
         report.technicalLog = description.errors;
         return report;
     }
     report.model = parseModelDescription(nlohmann::json::parse(description.output));
 
-    context.onProgress("Medindo a memória no PC");
+    context.onProgress("Measuring the memory on the PC");
     const std::filesystem::path pcAnswersFile = folder.path() / "pc.bin";
     const ProcessResult run = runHelper({probe, "run", model, imageSize, pathToUtf8(pcAnswersFile)},
                                         PROBE_TIMEOUT, context);
     if (!run.succeeded()) {
-        throw VerificationError("A sonda parou no meio da medição:\n" + run.errors);
+        throw VerificationError("The probe stopped in the middle of the measurement:\n" +
+                                run.errors);
     }
     const ProbeMeasurement pc = readMeasurement(run.output, pcAnswersFile);
     const MemoryUse ram = linuxRamUse(request, pc.modelMemoryMb);
@@ -66,9 +67,9 @@ Report verifyOnLinuxBoard(const VerificationRequest& request, const Verification
         report.checks.insert(report.checks.end(), emulation.checks.begin(), emulation.checks.end());
         report.technicalLog = emulation.technicalLog;
     } else {
-        report.checks.push_back({"Processador", Status::Skipped,
-                                 "Não testado. Marque \"Emular o processador\" para conferir se a "
-                                 "placa roda todas as instruções (precisa do Docker)."});
+        report.checks.push_back({"Processor", Status::Skipped,
+                                 "Not tested. Select \"Emulate the processor\" to check that the "
+                                 "board runs every instruction (needs Docker)."});
     }
 
     if (request.board.speed && report.model->macs() > 0) {
@@ -76,8 +77,8 @@ Report verifyOnLinuxBoard(const VerificationRequest& request, const Verification
     }
     const std::string reasonForNoEstimate =
         request.board.speed
-            ? "não consegui contar as operações deste modelo."
-            : "a config desta placa não tem medições. Rode o boardcheck-calibrate nela.";
+            ? "could not count this model's operations."
+            : "this board's config has no measurements. Run boardcheck-calibrate on it.";
     report.checks.push_back(checkSpeed(report.time, request.acceptedSeconds, reasonForNoEstimate));
     return report;
 }
@@ -112,11 +113,11 @@ std::optional<double> predictEnergy(const MicrocontrollerSpec& spec, const TimeE
 }
 
 std::string reasonForNoMicrocontrollerEstimate(const Board& board, bool usesInt8) {
-    if (!board.speed) return "a config desta placa não tem medições.";
+    if (!board.speed) return "this board's config has no measurements.";
     if (!usesInt8) {
-        return "o modelo não está em int8. Quantize: em float ele fica bem mais lento.";
+        return "the model is not in int8. Quantize it: in float it is much slower.";
     }
-    return "não consegui contar as operações deste modelo.";
+    return "could not count this model's operations.";
 }
 
 Report verifyOnMicrocontroller(const VerificationRequest& request,
@@ -129,12 +130,12 @@ Report verifyOnMicrocontroller(const VerificationRequest& request,
     const MemoryUse flash{"Flash", spec.flashKb * KB, spec.firmwareFlashKb * KB, modelBytes};
     report.memories = {flash};
 
-    context.onProgress("Rodando no TensorFlow Lite Micro");
+    context.onProgress("Running on TensorFlow Lite Micro");
     const ProcessResult result = runMicroProbe(pathToUtf8(request.modelPath), context);
     if (!result.succeeded()) {
-        report.checks = {{"Operações", Status::Problem,
-                          "O TensorFlow Lite Micro não conseguiu carregar ou rodar o modelo. "
-                          "O motivo está no relatório."},
+        report.checks = {{"Operations", Status::Problem,
+                          "TensorFlow Lite Micro could not load or run the model. "
+                          "The reason is in the report."},
                          checkFlash(flash)};
         report.technicalLog = result.errors;
         return report;
@@ -155,7 +156,7 @@ Report verifyOnMicrocontroller(const VerificationRequest& request,
     }
 
     report.checks = {
-        {"Operações", Status::Ok, "O TensorFlow Lite Micro conhece todas as operações do modelo."},
+        {"Operations", Status::Ok, "TensorFlow Lite Micro knows every operation in the model."},
         checkFlash(flash),
         checkMicrocontrollerRam(ram, spec),
         checkSpeed(report.time, request.acceptedSeconds,

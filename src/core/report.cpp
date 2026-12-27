@@ -14,7 +14,7 @@ void writeHeading(std::ostringstream& output, const std::string& title) {
 }
 
 void writeLayers(std::ostringstream& output, const ModelDescription& model) {
-    writeHeading(output, "Camadas (operação | contas | memória de trabalho | saída)");
+    writeHeading(output, "Layers (operation | MACs | working memory | output)");
     for (const Layer& layer : model.layers) {
         output << layer.operation << " | " << formatMacs(layer.macs) << " | "
                << formatBytes(layer.workingBytes()) << " | " << formatShape(layer.outputShape)
@@ -33,46 +33,46 @@ Status Report::verdict() const {
 std::string verdictText(Status verdict) {
     switch (verdict) {
         case Status::Skipped:
-        case Status::Ok: return "Pode embarcar";
-        case Status::Warning: return "Embarca, com ressalvas";
-        case Status::Problem: return "Não embarca nesta placa";
+        case Status::Ok: return "Fits the board";
+        case Status::Warning: return "Fits, with caveats";
+        case Status::Problem: return "Does not fit this board";
     }
     return "";
 }
 
 std::string statusText(Status status) {
     switch (status) {
-        case Status::Skipped: return "NÃO TESTADO";
+        case Status::Skipped: return "NOT TESTED";
         case Status::Ok: return "OK";
-        case Status::Warning: return "ATENÇÃO";
-        case Status::Problem: return "PROBLEMA";
+        case Status::Warning: return "WARNING";
+        case Status::Problem: return "PROBLEM";
     }
     return "";
 }
 
 std::string writeReport(const Report& report, const Board& board, const std::string& modelName) {
     std::ostringstream output;
-    output << "Relatório do BoardCheck\n" << std::string(64, '=') << '\n';
-    output << "Placa:    " << board.name << '\n';
-    output << "Modelo:   " << modelName << '\n';
-    output << "Veredito: " << verdictText(report.verdict()) << '\n';
+    output << "BoardCheck report\n" << std::string(64, '=') << '\n';
+    output << "Board:   " << board.name << '\n';
+    output << "Model:   " << modelName << '\n';
+    output << "Verdict: " << verdictText(report.verdict()) << '\n';
 
-    writeHeading(output, "Verificações");
+    writeHeading(output, "Checks");
     for (const Check& check : report.checks) {
         output << '[' << statusText(check.status) << "] " << check.title << "\n    "
                << check.explanation << '\n';
     }
     if (report.time) {
-        writeHeading(output, "Velocidade");
-        output << "Previsto: " << formatSeconds(report.time->expectedSeconds) << " por imagem\n"
-               << "Faixa:    " << formatSeconds(report.time->fastestSeconds) << " a "
+        writeHeading(output, "Speed");
+        output << "Expected: " << formatSeconds(report.time->expectedSeconds) << " per image\n"
+               << "Range:    " << formatSeconds(report.time->fastestSeconds) << " to "
                << formatSeconds(report.time->slowestSeconds) << '\n'
                << report.time->basis << '\n'
-               << "Fonte:    " << speedSource(*board.speed) << '\n';
+               << "Source:   " << speedSource(*board.speed) << '\n';
     }
     if (report.model) writeLayers(output, *report.model);
     if (!report.technicalLog.empty()) {
-        writeHeading(output, "Detalhes técnicos");
+        writeHeading(output, "Technical details");
         output << report.technicalLog << '\n';
     }
     return output.str();

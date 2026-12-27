@@ -1,6 +1,5 @@
 #include "core/text.hpp"
 
-#include <algorithm>
 #include <cstdio>
 
 namespace boardcheck {
@@ -15,9 +14,7 @@ constexpr double SMALLEST_SHOWN_PERCENT = 0.0001;
 std::string formatDecimal(double value, int digits) {
     char text[64];
     std::snprintf(text, sizeof text, "%.*f", digits, value);
-    std::string formatted = text;
-    std::ranges::replace(formatted, '.', ',');
-    return formatted;
+    return text;
 }
 
 std::string formatSeconds(double seconds) {
@@ -40,14 +37,14 @@ std::string formatBytes(std::int64_t bytes) {
 std::string formatMacs(std::int64_t macs) {
     const double millions = static_cast<double>(macs) / 1e6;
     if (macs < 1000) return std::to_string(macs);
-    if (millions < 1) return formatDecimal(millions * 1000, 0) + " mil";
-    if (millions >= 1000) return formatDecimal(millions / 1000, 2) + " bilhões";
-    return formatDecimal(millions, millions < 10 ? 2 : 0) + " milhões";
+    if (millions < 1) return formatDecimal(millions * 1000, 0) + " thousand";
+    if (millions >= 1000) return formatDecimal(millions / 1000, 2) + " billion";
+    return formatDecimal(millions, millions < 10 ? 2 : 0) + " million";
 }
 
 std::string formatPercent(double fraction) {
     const double percent = fraction * 100;
-    if (percent > 0 && percent < SMALLEST_SHOWN_PERCENT) return "menos de 0,0001%";
+    if (percent > 0 && percent < SMALLEST_SHOWN_PERCENT) return "less than 0.0001%";
     if (percent >= 1 || percent == 0) return formatDecimal(percent, 0) + "%";
     return formatDecimal(percent, 4) + "%";
 }

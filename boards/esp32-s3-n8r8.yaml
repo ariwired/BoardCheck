@@ -8,7 +8,7 @@ external_ram_kb: 8192
 accelerator_scratch_kb: 60
 speed:
   method: references
-  source: README do esp-tflite-micro, exemplo person_detection com ESP-NN a 240 MHz.
+  source: esp-tflite-micro README, person_detection example with ESP-NN at 240 MHz.
   margin: 2.0
   references:
     - {model: person_detect int8, million_macs: 7.158, milliseconds: 54}

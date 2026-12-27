@@ -1,22 +1,22 @@
-# Placas
+# Boards
 
-Cada `.yaml` descreve uma placa. O README do projeto explica os campos e como criar uma config nova.
-O campo `source` de cada arquivo diz de onde vieram os tempos.
+Each `.yaml` describes a board. The project's README explains the fields and how to create a new
+config. The `source` field of each file says where the times came from.
 
-Alguns valores dependem do seu sistema e do seu programa. Nas placas daqui, eles são suposições:
+Some values depend on your system and on your program. In these boards, they are assumptions:
 
-| Placas | Campo | Suposição |
+| Boards | Field | Assumption |
 |---|---|---|
-| Raspberry Pi 3 B+, 4 e 5 | `system_reserved_mb` | O sistema e a sua aplicação. O `boardcheck-calibrate` mede o valor real |
-| Raspberry Pi Zero 2 W | `system_reserved_mb` | Um sistema sem interface gráfica |
-| ESP32 e ESP32-S3 | `firmware_flash_kb` | Um programa com Wi-Fi. O compilador mostra o tamanho do seu |
-| ESP32 | `firmware_ram_kb` | Metade da memória de dados. A documentação da Espressif limita a alocação estática a 160 KB |
-| ESP32-S3 | `firmware_ram_kb` | Cache, código que roda da RAM, Wi-Fi e pilhas |
-| STM32 | `firmware_flash_kb`, `firmware_ram_kb` | Um programa mínimo |
+| Raspberry Pi 3 B+, 4 and 5 | `system_reserved_mb` | The system and your application. `boardcheck-calibrate` measures the real value |
+| Raspberry Pi Zero 2 W | `system_reserved_mb` | A system without a graphical interface |
+| ESP32 and ESP32-S3 | `firmware_flash_kb` | A program with Wi-Fi. The compiler shows the size of yours |
+| ESP32 | `firmware_ram_kb` | Half of the data memory. Espressif's documentation limits static allocation to 160 KB |
+| ESP32-S3 | `firmware_ram_kb` | Cache, code that runs from RAM, Wi-Fi and stacks |
+| STM32 | `firmware_flash_kb`, `firmware_ram_kb` | A minimal program |
 
-Estes não são suposições:
+These are not assumptions:
 
-| Placas | Campo | Origem |
+| Boards | Field | Origin |
 |---|---|---|
-| ESP32-S3 | `accelerator_scratch_kb` | Exemplo `person_detection` da Espressif, para as rotinas ESP-NN |
-| STM32F446RE e F746ZG | `active_power_mw` | Média da energia dividida pelo tempo, na mesma tabela do artigo citado em `source` |
+| ESP32-S3 | `accelerator_scratch_kb` | Espressif's `person_detection` example, for the ESP-NN routines |
+| STM32F446RE and F746ZG | `active_power_mw` | Mean of the energy divided by the time, in the same table of the paper cited in `source` |

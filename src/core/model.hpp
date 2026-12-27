@@ -28,16 +28,20 @@ inline constexpr std::array ALL_KERNEL_TYPES{
     KernelType::Activation,           KernelType::DataMovement,
 };
 
-std::string kernelKey(KernelType type);    ///< Name used in config files.
-std::string kernelLabel(KernelType type);  ///< Name shown on screen.
+/// The name used in config files.
+std::string kernelKey(KernelType type);
+
+/// The name shown on screen.
+std::string kernelLabel(KernelType type);
 
 using Shape = std::vector<std::int64_t>;
 
-/// A layer after the library has fused operations (for example, convolution + activation).
+/// A layer after the library has fused operations (for example, convolution + activation). `macs`
+/// is its number of multiply-accumulate operations.
 struct Layer {
     std::string operation;
     KernelType kernel = KernelType::DataMovement;
-    std::int64_t macs = 0;  ///< Multiply-accumulate operations.
+    std::int64_t macs = 0;
     std::int64_t activationBytes = 0;
     std::int64_t weightBytes = 0;
     std::int64_t outputBytes = 0;
@@ -53,8 +57,12 @@ struct ModelDescription {
     std::vector<Shape> inputShapes;
     std::vector<Layer> layers;
 
-    std::int64_t macs() const;         ///< Multiply-accumulate operations of all layers.
-    std::int64_t weightBytes() const;  ///< Weights of all layers.
+    /// Multiply-accumulate operations of all layers.
+    std::int64_t macs() const;
+
+    /// Size of the weights of all layers.
+    std::int64_t weightBytes() const;
+
     /// The layer that needs the most working memory, or nullptr if there are no layers.
     const Layer* heaviestLayer() const;
 };
@@ -71,6 +79,7 @@ ModelDescription parseModelDescription(const nlohmann::json& description);
 /// Reads one layer and works out its kind and its multiply-accumulate operations.
 Layer parseLayer(const nlohmann::json& entry);
 
-std::string formatShape(const Shape& shape);  ///< "1 x 3 x 224 x 224".
+/// Writes a shape as "1 x 3 x 224 x 224".
+std::string formatShape(const Shape& shape);
 
 }

@@ -24,7 +24,7 @@ TEST_CASE("the exit code and the error output come back separately") {
     CHECK(result.exitCode == 2);
     CHECK_FALSE(result.succeeded());
     CHECK(result.output.empty());
-    CHECK(result.errors.find("Uso: boardcheck-micro") == 0);
+    CHECK(result.errors.find("Usage: boardcheck-micro") == 0);
 }
 
 TEST_CASE("a program that does not exist is an error, not a result") {

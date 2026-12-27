@@ -89,7 +89,7 @@ public:
                                             CREATE_NO_WINDOW, nullptr, nullptr, &startup, &child_);
         CloseHandle(outputFile);
         CloseHandle(errorsFile);
-        if (!started) throw ProcessNotStarted("Não consegui abrir " + command.front());
+        if (!started) throw ProcessNotStarted("Could not open " + command.front());
     }
     ~ChildProcess() {
         CloseHandle(child_.hProcess);
@@ -134,7 +134,7 @@ public:
         arguments.push_back(nullptr);
 
         id_ = fork();
-        if (id_ < 0) throw ProcessNotStarted("Não consegui abrir " + name_);
+        if (id_ < 0) throw ProcessNotStarted("Could not open " + name_);
         if (id_ == 0) {
             redirect(output, STDOUT_FILENO);
             redirect(errors, STDERR_FILENO);
@@ -148,7 +148,7 @@ public:
         if (waitpid(id_, &status, WNOHANG) != id_) return std::nullopt;
         if (WIFSIGNALED(status)) return SIGNAL_EXIT_CODE_BASE + WTERMSIG(status);
         if (WEXITSTATUS(status) == COMMAND_NOT_FOUND) {
-            throw ProcessNotStarted("Não consegui abrir " + name_);
+            throw ProcessNotStarted("Could not open " + name_);
         }
         return WEXITSTATUS(status);
     }

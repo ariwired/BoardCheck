@@ -22,7 +22,7 @@ class FieldReader {
 public:
     FieldReader(YAML::Node node, std::string path)
         : node_(std::move(node)), path_(std::move(path)) {
-        if (!node_.IsMap()) throw BoardConfigError(label("") + "precisa ser um bloco de campos");
+        if (!node_.IsMap()) throw BoardConfigError(label("") + "must be a block of fields");
     }
 
     bool has(const std::string& name) const { return static_cast<bool>(node_[name]); }
@@ -30,17 +30,17 @@ public:
     YAML::Node node(const std::string& name) {
         known_.insert(name);
         if (!has(name)) {
-            throw BoardConfigError(label(name) + "campo obrigatório que falta no arquivo");
+            throw BoardConfigError(label(name) + "required field missing from the file");
         }
         return node_[name];
     }
 
-    std::string text(const std::string& name) { return convert<std::string>(name, "um texto"); }
+    std::string text(const std::string& name) { return convert<std::string>(name, "text"); }
 
     int wholeNumber(const std::string& name, int least) {
-        const int value = convert<int>(name, "um número inteiro");
+        const int value = convert<int>(name, "a whole number");
         if (value < least) {
-            throw BoardConfigError(label(name) + "precisa ser no mínimo " + std::to_string(least));
+            throw BoardConfigError(label(name) + "must be at least " + std::to_string(least));
         }
         return value;
     }
@@ -51,14 +51,14 @@ public:
     }
 
     double number(const std::string& name) {
-        const double value = convert<double>(name, "um número");
-        if (!(value >= 0)) throw BoardConfigError(label(name) + "não pode ser negativo");
+        const double value = convert<double>(name, "a number");
+        if (!(value >= 0)) throw BoardConfigError(label(name) + "cannot be negative");
         return value;
     }
 
     double positiveNumber(const std::string& name) {
         const double value = number(name);
-        if (value == 0) throw BoardConfigError(label(name) + "precisa ser maior que zero");
+        if (value == 0) throw BoardConfigError(label(name) + "must be greater than zero");
         return value;
     }
 
@@ -71,7 +71,7 @@ public:
         for (const auto& entry : node_) {
             const auto name = entry.first.as<std::string>();
             if (!known_.contains(name)) {
-                throw BoardConfigError(label(name) + "campo desconhecido; confira o nome");
+                throw BoardConfigError(label(name) + "unknown field; check its name");
             }
         }
     }
@@ -82,7 +82,7 @@ private:
         try {
             return node(name).as<Value>();
         } catch (const YAML::BadConversion&) {
-            throw BoardConfigError(label(name) + "precisa ser " + expected);
+            throw BoardConfigError(label(name) + "must be " + expected);
         }
     }
 
@@ -106,20 +106,20 @@ LinuxSpec parseLinuxSpec(FieldReader& fields) {
     const bool isKnown = std::ranges::any_of(
         EMULATED_CPUS, [&](const EmulatedCpu& cpu) { return spec.cpu == cpu.name; });
     if (!isKnown) {
-        throw BoardConfigError("cpu: valor não aceito; use um destes: " + knownCpuNames());
+        throw BoardConfigError("cpu: value not accepted; use one of these: " + knownCpuNames());
     }
 
     try {
         spec.ramOptionsMb = fields.node("ram_options_mb").as<std::vector<int>>();
     } catch (const YAML::BadConversion&) {
-        throw BoardConfigError("ram_options_mb: precisa ser uma lista, como [2048, 4096]");
+        throw BoardConfigError("ram_options_mb: must be a list, such as [2048, 4096]");
     }
     spec.systemReservedMb = fields.wholeNumber("system_reserved_mb", 0);
     if (spec.ramOptionsMb.empty()) {
-        throw BoardConfigError("ram_options_mb: precisa de pelo menos um valor");
+        throw BoardConfigError("ram_options_mb: needs at least one value");
     }
     if (spec.systemReservedMb >= std::ranges::min(spec.ramOptionsMb)) {
-        throw BoardConfigError("system_reserved_mb: precisa ser menor que a menor opção de RAM");
+        throw BoardConfigError("system_reserved_mb: must be less than the smallest RAM option");
     }
     return spec;
 }
@@ -137,10 +137,10 @@ MicrocontrollerSpec parseMicrocontrollerSpec(FieldReader& fields) {
     }
 
     if (spec.firmwareFlashKb >= spec.flashKb) {
-        throw BoardConfigError("firmware_flash_kb: precisa ser menor que flash_kb");
+        throw BoardConfigError("firmware_flash_kb: must be less than flash_kb");
     }
     if (spec.firmwareRamKb >= spec.ramKb) {
-        throw BoardConfigError("firmware_ram_kb: precisa ser menor que ram_kb");
+        throw BoardConfigError("firmware_ram_kb: must be less than ram_kb");
     }
     return spec;
 }
@@ -149,11 +149,11 @@ ReferenceSpeed parseReferenceSpeed(FieldReader& fields) {
     ReferenceSpeed speed;
     speed.source = fields.text("source");
     speed.margin = fields.number("margin");
-    if (speed.margin < 1) throw BoardConfigError("speed.margin: precisa ser no mínimo 1");
+    if (speed.margin < 1) throw BoardConfigError("speed.margin: must be at least 1");
 
     const YAML::Node references = fields.node("references");
     if (!references.IsSequence() || references.size() == 0) {
-        throw BoardConfigError("speed.references: precisa de pelo menos um modelo");
+        throw BoardConfigError("speed.references: needs at least one model");
     }
     for (std::size_t index = 0; index < references.size(); ++index) {
         FieldReader entry(references[index], "speed.references." + std::to_string(index));
@@ -171,9 +171,9 @@ CalibratedSpeed parseCalibratedSpeed(FieldReader& fields) {
     speed.confidence = fields.positiveNumber("confidence");
     speed.intervalFactor = fields.number("interval_factor");
     speed.intervalNetworks = fields.wholeNumber("interval_networks", 1);
-    if (speed.confidence >= 1) throw BoardConfigError("speed.confidence: precisa ser menor que 1");
+    if (speed.confidence >= 1) throw BoardConfigError("speed.confidence: must be less than 1");
     if (speed.intervalFactor < 1) {
-        throw BoardConfigError("speed.interval_factor: precisa ser no mínimo 1");
+        throw BoardConfigError("speed.interval_factor: must be at least 1");
     }
 
     FieldReader kernels(fields.node("nanoseconds"), "speed.nanoseconds");
@@ -198,7 +198,7 @@ SpeedProfile parseSpeed(const YAML::Node& node) {
     } else if (method == "calibrated") {
         speed = parseCalibratedSpeed(fields);
     } else {
-        throw BoardConfigError("speed.method: valor não aceito; use references ou calibrated");
+        throw BoardConfigError("speed.method: value not accepted; use references or calibrated");
     }
     fields.refuseUnknownFields();
     return speed;
@@ -258,7 +258,7 @@ void writeSpec(YAML::Emitter& output, const MicrocontrollerSpec& spec) {
 
 std::string readFile(const std::filesystem::path& path) {
     std::ifstream file(path, std::ios::binary);
-    if (!file) throw BoardConfigError("não consegui abrir o arquivo");
+    if (!file) throw BoardConfigError("could not open the file");
     std::ostringstream content;
     content << file.rdbuf();
     return content.str();
@@ -271,25 +271,25 @@ Board parseBoard(const std::string& yaml) {
     try {
         root = YAML::Load(yaml);
     } catch (const YAML::ParserException& error) {
-        throw BoardConfigError("o arquivo não é um YAML válido (linha " +
+        throw BoardConfigError("the file is not valid YAML (line " +
                                std::to_string(error.mark.line + 1) + ")");
     }
     if (!root.IsMap()) {
-        throw BoardConfigError("o arquivo precisa ter campos como kind e name");
+        throw BoardConfigError("the file must have fields such as kind and name");
     }
 
     FieldReader fields(root, "");
     const std::string kind = fields.text("kind");
     Board board;
     board.name = fields.text("name");
-    if (board.name.empty()) throw BoardConfigError("name: não pode ficar vazio");
+    if (board.name.empty()) throw BoardConfigError("name: cannot be empty");
 
     if (kind == LINUX_KIND) {
         board.spec = parseLinuxSpec(fields);
     } else if (kind == MICROCONTROLLER_KIND) {
         board.spec = parseMicrocontrollerSpec(fields);
     } else {
-        throw BoardConfigError("kind: valor não aceito; use linux ou microcontroller");
+        throw BoardConfigError("kind: value not accepted; use linux or microcontroller");
     }
     if (fields.has("speed")) board.speed = parseSpeed(fields.node("speed"));
     fields.refuseUnknownFields();
@@ -332,8 +332,8 @@ void saveBoard(const Board& board, const std::filesystem::path& folder) {
     const std::filesystem::path path = folder / boardFileName(board.name);
     const std::string content = writeBoard(board);
     if (std::filesystem::exists(path) && readFile(path) != content) {
-        throw BoardConfigError("já existe outra placa com o nome \"" + board.name +
-                               "\". Remova a antiga ou mude o campo name.");
+        throw BoardConfigError("there is already another board named \"" + board.name +
+                               "\". Remove the old one or change the name field.");
     }
     std::filesystem::create_directories(folder);
     std::ofstream(path, std::ios::binary) << content;
@@ -359,7 +359,7 @@ std::string boardFileName(const std::string& boardName) {
         }
     }
     while (!name.empty() && name.back() == '-') name.pop_back();
-    return (name.empty() ? "placa" : name) + ".yaml";
+    return (name.empty() ? "board" : name) + ".yaml";
 }
 
 }

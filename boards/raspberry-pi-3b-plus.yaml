@@ -6,8 +6,8 @@ system_reserved_mb: 400
 speed:
   method: references
   source: >-
-    benchmark/README.md do ncnn (Pi 3 B+ a 1,4 GHz, 4 núcleos), com o tempo vezes 1,35 para
-    aproximar o ONNX Runtime. A razão foi medida no Pi 4, não no Pi 3.
+    ncnn benchmark/README.md (Pi 3 B+ at 1.4 GHz, 4 cores), with the time multiplied by 1.35 to
+    approximate ONNX Runtime. The ratio was measured on the Pi 4, not on the Pi 3.
   margin: 1.4
   references:
     - {model: ResNet18, million_macs: 1814, milliseconds: 367}

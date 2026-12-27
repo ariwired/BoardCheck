@@ -27,21 +27,25 @@ inline constexpr std::array EMULATED_CPUS{
     EmulatedCpu{"neoverse-n1", 0xD0C},
 };
 
-/// A 64-bit ARM board with Linux, such as Raspberry Pi and Orange Pi.
+/// A 64-bit ARM board with Linux, such as Raspberry Pi and Orange Pi. `systemReservedMb` is the RAM
+/// taken by the system and by the user's program.
 struct LinuxSpec {
     std::string cpu;
     std::vector<int> ramOptionsMb;
-    int systemReservedMb = 0;  ///< RAM taken by the system and the user's program.
+    int systemReservedMb = 0;
 };
 
 /// A chip without Linux, such as ESP32 and STM32. Runs models with TensorFlow Lite Micro.
+///
+/// The firmware fields are what the user's program takes, without the model. The external RAM is
+/// the PSRAM, larger but slower. The accelerator scratch is extra memory for the vendor's routines.
 struct MicrocontrollerSpec {
     int flashKb = 0;
-    int firmwareFlashKb = 0;  ///< Taken by the user's program, without the model.
+    int firmwareFlashKb = 0;
     int ramKb = 0;
-    int firmwareRamKb = 0;         ///< Taken by the user's program, without the model.
-    int externalRamKb = 0;         ///< PSRAM: larger, but slower.
-    int acceleratorScratchKb = 0;  ///< Extra memory of the vendor's routines.
+    int firmwareRamKb = 0;
+    int externalRamKb = 0;
+    int acceleratorScratchKb = 0;
     std::optional<double> activePowerMw;
 };
 
@@ -73,10 +77,10 @@ Board parseBoard(const std::string& yaml);
 /// The config as YAML text. parseBoard reads it back into the same board.
 std::string writeBoard(const Board& board);
 
-/// What loadBoards found in a folder.
+/// What loadBoards found in a folder. `problems` names each skipped file and says why.
 struct BoardLibrary {
     std::vector<Board> boards;
-    std::vector<std::string> problems;  ///< Skipped files and why.
+    std::vector<std::string> problems;
 };
 
 /// Reads every .yaml in the folder, in name order. Broken files do not stop the others.

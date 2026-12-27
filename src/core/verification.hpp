@@ -15,15 +15,16 @@
 namespace boardcheck {
 
 /// What to test and under which conditions.
+///
+/// The RAM, the image size and the emulation only apply to Linux boards. `imageSize` is the side
+/// used when the model accepts images of any size, and `emulateCpu` needs Docker.
 struct VerificationRequest {
     Board board;
     std::filesystem::path modelPath;
     double acceptedSeconds = 1;
-
-    /// Only for Linux boards.
     int ramMb = 0;
-    int imageSize = 224;      ///< Used when the model accepts images of any size.
-    bool emulateCpu = false;  ///< Needs Docker.
+    int imageSize = 224;
+    bool emulateCpu = false;
 };
 
 /// Something other than the model prevented the test: a missing file, Docker not running, etc.
@@ -34,10 +35,11 @@ class VerificationError : public std::runtime_error {
 /// The user pressed Stop.
 class VerificationCancelled : public std::exception {};
 
-/// What the test needs from whoever starts it.
+/// What the test needs from whoever starts it: where the helper programs are, a function that
+/// receives the name of each step, and a way to stop.
 struct VerificationContext {
-    std::filesystem::path helpersFolder;                 ///< Where the helper programs are.
-    std::function<void(const std::string&)> onProgress;  ///< Receives the name of each step.
+    std::filesystem::path helpersFolder;
+    std::function<void(const std::string&)> onProgress;
     std::stop_token stop;
 };
 

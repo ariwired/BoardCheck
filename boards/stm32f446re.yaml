@@ -8,8 +8,8 @@ active_power_mw: 160
 speed:
   method: references
   source: >-
-    Banbury et al., MicroNets (MLSys 2021), tabela 4, com CMSIS-NN. O artigo conta cada
-    multiplicação-soma como duas operações; aqui os valores já estão divididos por dois.
+    Banbury et al., MicroNets (MLSys 2021), table 4, with CMSIS-NN. The paper counts each
+    multiply-accumulate as two operations; the values here are already divided by two.
   margin: 1.3
   references:
     - {model: MicroNet-KWS-M, million_macs: 15.3, milliseconds: 426}

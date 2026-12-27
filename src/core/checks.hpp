@@ -25,7 +25,8 @@ Check checkMicrocontrollerRam(const MemoryUse& ram, const MicrocontrollerSpec& s
 Check checkSpeed(const std::optional<TimeEstimate>& time, double acceptedSeconds,
                  const std::string& reasonForNoEstimate);
 
-/// Compares what the model answered on the PC and on the emulated board, output by output.
+/// Compares what the model answered on the PC and on the emulated board, output by output. Accepts
+/// differences of up to 1%, which come from how each processor rounds numbers.
 Check checkSameAnswers(const ModelAnswers& pc, const ModelAnswers& board);
 
 }

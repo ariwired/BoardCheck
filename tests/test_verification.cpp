@@ -16,7 +16,7 @@ Board chip(int ramKb, int externalRamKb = 0) {
     spec.ramKb = ramKb;
     spec.externalRamKb = externalRamKb;
     spec.activePowerMw = POWER_MW;
-    return {"Chip de teste", spec, ReferenceSpeed{"teste", {{"modelo", 1, 100}}, 2}};
+    return {"Test chip", spec, ReferenceSpeed{"test", {{"model", 1, 100}}, 2}};
 }
 
 Report verifyModel(const Board& board, const std::string& model) {
@@ -59,5 +59,5 @@ TEST_CASE("a file that is not a model is a problem, with the reason in the repor
     const Report report = verifyModel(chip(320), "../CMakeLists.txt");
 
     CHECK(report.verdict() == Status::Problem);
-    CHECK(report.technicalLog.find("não é um modelo") != std::string::npos);
+    CHECK(report.technicalLog.find("not a valid .tflite model") != std::string::npos);
 }

@@ -11,9 +11,9 @@
 
 namespace boardcheck {
 
-/// How a program ended and what it wrote.
+/// How a program ended and what it wrote. `exitCode` is empty when the program did not finish,
+/// because it ran out of time or the user stopped it.
 struct ProcessResult {
-    /// Empty when the program did not finish: it ran out of time or the user stopped it.
     std::optional<long> exitCode;
     std::string output;
     std::string errors;

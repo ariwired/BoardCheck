@@ -6,8 +6,8 @@ system_reserved_mb: 512
 speed:
   method: references
   source: >-
-    YOLOv8 em ONNX: guia de Raspberry Pi da Ultralytics, 640 px. Só há redes YOLO aqui,
-    por isso a margem é maior: outras arquiteturas podem fugir da faixa.
+    YOLOv8 in ONNX: Ultralytics Raspberry Pi guide, 640 px. There are only YOLO networks here,
+    so the margin is wider: other architectures may fall outside the range.
   margin: 2.0
   references:
     - {model: YOLOv8n, million_macs: 4372, milliseconds: 198.69}

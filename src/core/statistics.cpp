@@ -17,9 +17,10 @@ constexpr double CONVERGENCE_THRESHOLD = 1e-10;
 
 /// Dividing the features by the measured time turns the relative error into a plain one:
 /// (predicted - measured) / measured = sum(weight * feature / measured) - 1.
+/// `scales` is the typical size of each column, which makes the penalty fair to all of them.
 struct RelativeProblem {
     std::vector<std::vector<double>> rows;
-    std::vector<double> scales;  ///< Typical size of each column, for a fair penalty.
+    std::vector<double> scales;
 };
 
 RelativeProblem buildProblem(const std::vector<Sample>& samples) {

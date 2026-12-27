@@ -16,8 +16,6 @@ std::int64_t product(const Shape& shape, std::size_t first = 0) {
         std::int64_t{1}, std::multiplies<>());
 }
 
-/// Position of the weight among each operation's inputs.
-/// The "Fused" versions are created by ONNX Runtime when it joins an operation and its activation.
 const std::unordered_map<std::string, std::size_t> CONVOLUTION_WEIGHT_POSITION = {
     {"Conv", 1}, {"FusedConv", 1}, {"NhwcFusedConv", 1}, {"ConvInteger", 1}, {"QLinearConv", 3},
 };
@@ -26,7 +24,6 @@ const std::unordered_map<std::string, std::size_t> MATRIX_RIGHT_POSITION = {
     {"MatMulInteger", 1}, {"QGemm", 3},       {"QLinearMatMul", 3},
 };
 
-/// Operations that compute a function of each value. The rest only copy, add or rearrange.
 const std::unordered_set<std::string> ACTIVATIONS = {
     "Sigmoid",
     "HardSigmoid",
@@ -93,6 +90,10 @@ Work tfliteConvolution(const Shape& weight, const Shape& output, bool isDepthwis
     return {convolutionType(kernelArea, isDepthwise), product(output) * macsPerOutput};
 }
 
+/// The position maps say which input of each operation is the weight. Their "Fused" names are the
+/// ones that ONNX Runtime creates when it joins an operation and its activation. ACTIVATIONS
+/// compute a function of each value, and the operations in no list only copy, add or rearrange
+/// values.
 Work describeWork(const std::string& operation, const std::vector<Shape>& inputs,
                   const Shape& output) {
     if (const auto position = CONVOLUTION_WEIGHT_POSITION.find(operation);
@@ -131,12 +132,12 @@ std::string kernelKey(KernelType type) {
 
 std::string kernelLabel(KernelType type) {
     switch (type) {
-        case KernelType::StandardConvolution: return "Convolução";
-        case KernelType::PointwiseConvolution: return "Convolução 1x1";
-        case KernelType::DepthwiseConvolution: return "Conv. depthwise";
-        case KernelType::MatrixMultiplication: return "Matriz";
-        case KernelType::Activation: return "Ativação";
-        case KernelType::DataMovement: return "Soma e cópia";
+        case KernelType::StandardConvolution: return "Convolution";
+        case KernelType::PointwiseConvolution: return "1x1 convolution";
+        case KernelType::DepthwiseConvolution: return "Depthwise conv.";
+        case KernelType::MatrixMultiplication: return "Matrix";
+        case KernelType::Activation: return "Activation";
+        case KernelType::DataMovement: return "Add and copy";
     }
     return "";
 }
