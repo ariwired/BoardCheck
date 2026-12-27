@@ -13,7 +13,7 @@ namespace boardcheck {
 namespace {
 
 constexpr std::uint32_t LARGEST_INTEGER_INPUT = 100;
-constexpr double RANDOM_RANGE = 4294967296.0;  ///< std::mt19937 returns integers below 2^32.
+constexpr double RANDOM_RANGE = 4294967296.0;
 constexpr double MICROSECONDS_PER_SECOND = 1e6;
 
 std::size_t valueCount(const Shape& shape) {
@@ -22,7 +22,8 @@ std::size_t valueCount(const Shape& shape) {
     return count;
 }
 
-/// Avoids the standard library's distributions, which differ between compilers.
+/// Avoids the standard library's distributions, which differ between compilers. std::mt19937
+/// returns integers below RANDOM_RANGE, so the division gives numbers from 0 to 1.
 template <typename Number>
 Ort::Value fill(const Shape& shape, std::mt19937& random) {
     Ort::AllocatorWithDefaultOptions allocator;
@@ -47,9 +48,9 @@ Ort::Value randomValue(const ModelInput& input, std::mt19937& random) {
         case ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32: return fill<std::int32_t>(input.shape, random);
         case ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64: return fill<std::int64_t>(input.shape, random);
         default:
-            throw std::runtime_error("A entrada \"" + input.name +
-                                     "\" usa um tipo de número que o BoardCheck não gera. "
-                                     "Aceitos: float, double, int8, uint8, int32 e int64.");
+            throw std::runtime_error("The input \"" + input.name +
+                                     "\" uses a type of number that BoardCheck does not generate. "
+                                     "Accepted: float, double, int8, uint8, int32 and int64.");
     }
 }
 
@@ -161,7 +162,7 @@ std::vector<ProfiledLayer> takeProfile(Ort::Session& session) {
     Ort::AllocatorWithDefaultOptions allocator;
     const std::filesystem::path path = session.EndProfilingAllocated(allocator).get();
     std::ifstream file(path);
-    if (!file) throw std::runtime_error("Não consegui ler as medições em " + path.string());
+    if (!file) throw std::runtime_error("Could not read the measurements in " + path.string());
     const nlohmann::json events = nlohmann::json::parse(file);
     file.close();
     std::filesystem::remove(path);

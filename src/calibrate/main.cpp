@@ -33,14 +33,11 @@ namespace {
 using namespace boardcheck;
 
 constexpr std::uint32_t RANDOM_SEED = 2026;
-/// With 30 training networks, Lasso is already close to its best (Li et al., 2024).
 constexpr int TRAINING_NETWORKS = 40;
 constexpr int INTERVAL_NETWORKS = 30;
-/// High on purpose: real models stray a little from the random networks, and the conformal
-/// interval's guarantee only holds for cases similar to those of the calibration.
 constexpr double CONFIDENCE = 0.95;
-constexpr std::int64_t FIXED_SIZE = 0;            ///< The random networks have no variable size.
-constexpr std::int64_t DEFAULT_IMAGE_SIZE = 224;  ///< Only for models of variable size.
+constexpr std::int64_t FIXED_SIZE = 0;
+constexpr std::int64_t DEFAULT_IMAGE_SIZE = 224;
 
 struct TrainingData {
     std::map<KernelType, std::vector<Sample>> samples;
@@ -53,6 +50,7 @@ Ort::SessionOptions ignoringSubnormals(Ort::SessionOptions options) {
     return options;
 }
 
+/// The random networks have a fixed size, so they do not need an image size.
 ModelDescription describeNetwork(const Ort::Env& environment, const Ort::Model& network) {
     Ort::Session session(environment, network, describingOptions());
     return describeSession(session, FIXED_SIZE);
@@ -71,11 +69,12 @@ double measureTotalSeconds(const Ort::Env& environment, const Ort::Model& networ
     return median(repeatRuns(session, readInputs(session, FIXED_SIZE)));
 }
 
-/// Skips operations timed as zero, because ONNX Runtime's clock counts whole microseconds.
+/// With 30 training networks, Lasso is already close to its best (Li et al., 2024). Skips
+/// operations timed as zero, because ONNX Runtime's clock counts whole microseconds.
 TrainingData measureOperations(const Ort::Env& environment, std::mt19937& random) {
     TrainingData data;
     for (int index = 0; index < TRAINING_NETWORKS; ++index) {
-        std::cout << "\rMedindo operações: rede " << index + 1 << " de " << TRAINING_NETWORKS
+        std::cout << "\rMeasuring operations: network " << index + 1 << " of " << TRAINING_NETWORKS
                   << std::flush;
         const Ort::Model network = randomNetwork(random);
         const std::vector<Layer> layers = describeNetwork(environment, network).layers;
@@ -112,8 +111,8 @@ std::vector<double> measureErrors(const Ort::Env& environment, std::mt19937& ran
                                   const CalibratedSpeed& speed) {
     std::vector<double> errors;
     for (int index = 0; index < INTERVAL_NETWORKS; ++index) {
-        std::cout << "\rConferindo a previsão: rede " << index + 1 << " de " << INTERVAL_NETWORKS
-                  << std::flush;
+        std::cout << "\rChecking the prediction: network " << index + 1 << " of "
+                  << INTERVAL_NETWORKS << std::flush;
         const Ort::Model network = randomNetwork(random);
         const double expected =
             speed.estimate(describeNetwork(environment, network)).expectedSeconds;
@@ -151,8 +150,8 @@ std::string detectCpu() {
         if (std::ranges::find(parts, cpu.part) != parts.end()) return cpu.name;
     }
     std::cout
-        << "O QEMU não imita este processador. Usei cortex-a53, o mais comum entre os\n"
-           "simples: o que roda nele roda nos mais novos. A velocidade medida continua valendo.\n";
+        << "QEMU does not imitate this processor. Using cortex-a53, the most common of the simple\n"
+           "ones: what runs on it runs on the newer ones. The measured speed is still valid.\n";
     return "cortex-a53";
 }
 
@@ -163,6 +162,8 @@ std::string today() {
     return text;
 }
 
+/// The confidence is high on purpose: real models stray a little from the random networks, and the
+/// conformal interval's guarantee only holds for cases similar to those of the calibration.
 void calibrate(const std::string& boardName) {
     const auto memory = readMemoryMb();
     const Ort::Env environment(ORT_LOGGING_LEVEL_ERROR, "boardcheck");
@@ -173,7 +174,7 @@ void calibrate(const std::string& boardName) {
     speed.confidence = CONFIDENCE;
     speed.intervalFactor = std::exp(conformalQuantile(errors, CONFIDENCE).value());
     speed.intervalNetworks = INTERVAL_NETWORKS;
-    speed.source = "boardcheck-calibrate na própria placa em " + today() + ", ONNX Runtime " +
+    speed.source = "boardcheck-calibrate on the board itself on " + today() + ", ONNX Runtime " +
                    Ort::GetVersionString();
 
     const int totalMb = memory.at("MemTotal:");
@@ -182,19 +183,20 @@ void calibrate(const std::string& boardName) {
     const std::string fileName = boardFileName(boardName);
     std::ofstream(fileName) << writeBoard(board);
 
-    std::cout << "Em " << std::lround(CONFIDENCE * 100)
-              << "% das redes de teste, o tempo real e o previsto diferem em até "
-              << std::setprecision(3) << speed.intervalFactor << " vezes.\n"
-              << "Config gravada em " << fileName << '\n';
+    std::cout << "In " << std::lround(CONFIDENCE * 100)
+              << "% of the test networks, the real and predicted times differ by up to "
+              << std::setprecision(3) << speed.intervalFactor << " times.\n"
+              << "Config written to " << fileName << '\n';
 }
 
-/// Compares the config's prediction with the time measured on real models.
+/// Compares the config's prediction with the time measured on real models. The default image size
+/// only matters for models that accept any size.
 void check(const std::string& configPath, const std::vector<std::string>& modelPaths) {
     std::ifstream file(configPath);
     std::ostringstream config;
     config << file.rdbuf();
     const Board board = parseBoard(config.str());
-    if (!board.speed) throw std::runtime_error("a config não tem medições de velocidade");
+    if (!board.speed) throw std::runtime_error("the config has no speed measurements");
 
     const Ort::Env environment(ORT_LOGGING_LEVEL_ERROR, "boardcheck");
     std::cout << std::fixed << std::setprecision(1);
@@ -208,10 +210,10 @@ void check(const std::string& configPath, const std::vector<std::string>& modelP
 
         const bool isInside =
             estimate.fastestSeconds <= measured && measured <= estimate.slowestSeconds;
-        std::cout << std::filesystem::path(path).stem().string() << ": medido " << measured * 1e3
-                  << " ms, previsto " << estimate.expectedSeconds * 1e3 << " ms (de "
-                  << estimate.fastestSeconds * 1e3 << " a " << estimate.slowestSeconds * 1e3 << ") "
-                  << (isInside ? "dentro" : "FORA") << " da faixa" << std::endl;
+        std::cout << std::filesystem::path(path).stem().string() << ": measured " << measured * 1e3
+                  << " ms, predicted " << estimate.expectedSeconds * 1e3 << " ms ("
+                  << estimate.fastestSeconds * 1e3 << " to " << estimate.slowestSeconds * 1e3
+                  << ") " << (isInside ? "inside" : "OUTSIDE") << " the range" << std::endl;
     }
 }
 
@@ -224,8 +226,8 @@ int runCommand(const std::vector<std::string>& arguments) {
         check(arguments[1], {arguments.begin() + 2, arguments.end()});
         return 0;
     }
-    std::cerr << "Uso: boardcheck-calibrate \"Nome da placa\"\n"
-                 "     boardcheck-calibrate --check CONFIG.yaml MODELO.onnx ...\n";
+    std::cerr << "Usage: boardcheck-calibrate \"Board name\"\n"
+                 "       boardcheck-calibrate --check CONFIG.yaml MODEL.onnx ...\n";
     return 2;
 }
 
@@ -235,7 +237,7 @@ int main(int count, char** arguments) {
     try {
         return runCommand({arguments + 1, arguments + count});
     } catch (const std::exception& error) {
-        std::cerr << "\nNão consegui terminar: " << error.what() << '\n';
+        std::cerr << "\nCould not finish: " << error.what() << '\n';
         return 1;
     }
 }
