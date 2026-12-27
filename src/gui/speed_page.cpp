@@ -17,13 +17,13 @@ constexpr int LABEL_WIDTH = 90;
 constexpr int SHARE_ROW_HEIGHT = 20;
 constexpr double SMALLEST_SHOWN_SHARE = 0.005;
 
-/// The ruler goes from 1 ms to 100 s, in log scale: each mark is 10 times the previous one.
 constexpr double RULER_START_SECONDS = 1e-3;
 constexpr int RULER_DECADES = 5;
 
 }
 
-/// The predicted range and the user's limit on a time ruler.
+/// The predicted range and the user's limit on a time ruler. The ruler goes from 1 ms to 100 s in
+/// log scale: each mark is 10 times the previous one.
 class TimeRuler : public Fl_Widget {
 public:
     TimeRuler(int x, int y, int width, int height) : Fl_Widget(x, y, width, height) {}
@@ -55,7 +55,7 @@ protected:
         fl_color(colors::PROBLEM);
         fl_rectf(limit - 1, y() + 14, 2, barHeight + 8);
         fl_font(FL_HELVETICA, TEXT_SIZE);
-        const std::string text = "limite: " + formatSeconds(acceptedSeconds_);
+        const std::string text = "limit: " + formatSeconds(acceptedSeconds_);
         const int textWidth = static_cast<int>(fl_width(text.c_str()));
         fl_draw(text.c_str(), std::clamp(limit - textWidth / 2, x(), x() + w() - textWidth),
                 y() + 11);
@@ -144,7 +144,7 @@ private:
 };
 
 SpeedPage::SpeedPage(const PageArea& area)
-    : Fl_Group(area.x, area.y, area.width, area.height, "Velocidade") {
+    : Fl_Group(area.x, area.y, area.width, area.height, "Speed") {
     const int left = area.x + MARGIN;
     const int width = area.width - 2 * MARGIN;
     const int fieldLeft = left + MARGIN;
@@ -153,23 +153,24 @@ SpeedPage::SpeedPage(const PageArea& area)
     const int rightHalf = fieldLeft + half + MARGIN;
     int top = area.y + MARGIN;
 
-    auto* prediction = new GroupBox(left, top, width, 116, "Previsão por imagem");
-    expected_ = new ValueField(fieldLeft, top + 20, LABEL_WIDTH, half, "Mais provável");
-    perSecond_ = new ValueField(rightHalf, top + 20, LABEL_WIDTH, half, "Por segundo");
-    fastest_ = new ValueField(fieldLeft, top + 42, LABEL_WIDTH, half, "Mínimo previsto");
-    slowest_ = new ValueField(rightHalf, top + 42, LABEL_WIDTH, half, "Máximo previsto");
-    energy_ = new ValueField(fieldLeft, top + 64, LABEL_WIDTH, half, "Energia");
-    basis_ = new ValueField(fieldLeft, top + 86, LABEL_WIDTH, fieldWidth, "Confiança");
+    auto* prediction = new GroupBox(left, top, width, 116, "Prediction per image");
+    expected_ = new ValueField(fieldLeft, top + 20, LABEL_WIDTH, half, "Most likely");
+    perSecond_ = new ValueField(rightHalf, top + 20, LABEL_WIDTH, half, "Per second");
+    fastest_ = new ValueField(fieldLeft, top + 42, LABEL_WIDTH, half, "Fastest");
+    slowest_ = new ValueField(rightHalf, top + 42, LABEL_WIDTH, half, "Slowest");
+    energy_ = new ValueField(fieldLeft, top + 64, LABEL_WIDTH, half, "Energy");
+    basis_ = new ValueField(fieldLeft, top + 86, LABEL_WIDTH, fieldWidth, "Confidence");
     prediction->end();
 
     top += 124;
-    auto* rulerBox = new GroupBox(left, top, width, 84, "Régua (cada marca é 10 vezes a anterior)");
+    auto* rulerBox =
+        new GroupBox(left, top, width, 84, "Ruler (each mark is 10 times the previous one)");
     ruler_ = new TimeRuler(fieldLeft, top + 20, fieldWidth, 58);
     rulerBox->end();
 
     top += 92;
     auto* sharesBox =
-        new GroupBox(left, top, width, area.y + area.height - MARGIN - top, "Onde está o trabalho");
+        new GroupBox(left, top, width, area.y + area.height - MARGIN - top, "Where the work is");
     shares_ = new KernelShares(fieldLeft, top + 20, fieldWidth, 6 * SHARE_ROW_HEIGHT);
     sharesBox->end();
     sharesBox->resizable(nullptr);
@@ -181,7 +182,7 @@ SpeedPage::SpeedPage(const PageArea& area)
 void SpeedPage::showReport(const Report* report, const Board& board, double acceptedSeconds) {
     const std::optional<TimeEstimate> time = report ? report->time : std::nullopt;
     expected_->setText(time ? formatSeconds(time->expectedSeconds) : "");
-    perSecond_->setText(time ? formatDecimal(1 / time->expectedSeconds, 1) + " imagens" : "");
+    perSecond_->setText(time ? formatDecimal(1 / time->expectedSeconds, 1) + " images" : "");
     fastest_->setText(time ? formatSeconds(time->fastestSeconds) : "");
     slowest_->setText(time ? formatSeconds(time->slowestSeconds) : "");
     energy_->setText(report && report->energyMillijoules

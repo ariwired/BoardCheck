@@ -19,9 +19,9 @@ constexpr int TEXT_LEFT = ICON_SIZE + 14;
 std::string shortVerdict(Status verdict) {
     switch (verdict) {
         case Status::Skipped:
-        case Status::Ok: return "Pode embarcar";
-        case Status::Warning: return "Com ressalvas";
-        case Status::Problem: return "Não embarca";
+        case Status::Ok: return "Fits";
+        case Status::Warning: return "With caveats";
+        case Status::Problem: return "Does not fit";
     }
     return "";
 }
@@ -99,7 +99,7 @@ void BoardList::item_draw(void* item, int x, int y, int width, int height) const
     const auto verdict = verdicts_.find(board.name);
     if (verdict == verdicts_.end()) {
         fl_color(isSelected ? FL_WHITE : colors::MUTED);
-        fl_draw("Não testada", left, y + 35);
+        fl_draw("Not tested", left, y + 35);
     } else {
         drawLight(left, y + 25, LIGHT_SIZE, statusColor(verdict->second));
         fl_color(isSelected ? FL_WHITE : FL_BLACK);

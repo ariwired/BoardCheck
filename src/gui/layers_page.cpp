@@ -18,10 +18,10 @@ struct Column {
     Fl_Align align;
 };
 constexpr std::array COLUMNS{
-    Column{"#", 32, FL_ALIGN_RIGHT},       Column{"Operação", 152, FL_ALIGN_LEFT},
-    Column{"Tipo", 108, FL_ALIGN_LEFT},    Column{"Contas", 84, FL_ALIGN_RIGHT},
-    Column{"Memória", 66, FL_ALIGN_RIGHT}, Column{"Tempo", 58, FL_ALIGN_RIGHT},
-    Column{"Saída", 112, FL_ALIGN_LEFT},
+    Column{"#", 32, FL_ALIGN_RIGHT},      Column{"Operation", 140, FL_ALIGN_LEFT},
+    Column{"Kind", 106, FL_ALIGN_LEFT},   Column{"MACs", 90, FL_ALIGN_RIGHT},
+    Column{"Memory", 58, FL_ALIGN_RIGHT}, Column{"Time", 54, FL_ALIGN_RIGHT},
+    Column{"Output", 130, FL_ALIGN_LEFT},
 };
 
 }
@@ -97,16 +97,17 @@ private:
 };
 
 LayersPage::LayersPage(const PageArea& area)
-    : Fl_Group(area.x, area.y, area.width, area.height, "Camadas") {
+    : Fl_Group(area.x, area.y, area.width, area.height, "Layers") {
     const int left = area.x + MARGIN;
     const int width = area.width - 2 * MARGIN;
     const int third = (width - 4 * MARGIN) / 3;
     const int top = area.y + MARGIN;
 
-    auto* summary = new GroupBox(left, top, width, 50, "Modelo");
-    input_ = new ValueField(left + MARGIN, top + 20, LABEL_WIDTH, third, "Entrada");
-    macs_ = new ValueField(left + 2 * MARGIN + third, top + 20, LABEL_WIDTH, third, "Contas");
-    weights_ = new ValueField(left + 3 * MARGIN + 2 * third, top + 20, LABEL_WIDTH, third, "Pesos");
+    auto* summary = new GroupBox(left, top, width, 50, "Model");
+    input_ = new ValueField(left + MARGIN, top + 20, LABEL_WIDTH, third, "Input");
+    macs_ = new ValueField(left + 2 * MARGIN + third, top + 20, LABEL_WIDTH, third, "MACs");
+    weights_ =
+        new ValueField(left + 3 * MARGIN + 2 * third, top + 20, LABEL_WIDTH, third, "Weights");
     summary->end();
 
     table_ = new LayerTable(left, top + 60, width, area.height - 60 - 2 * MARGIN);

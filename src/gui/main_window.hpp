@@ -19,7 +19,8 @@
 
 namespace boardcheck::gui {
 
-/// Keeps the open model, the last report and the running test, and tells the tabs what to show.
+/// Keeps the open model, the last report and the running test, and tells the tabs what to show. The
+/// test's thread is the last member so that it is destroyed first: it waits for the test to stop.
 class MainWindow : public Fl_Double_Window {
 public:
     /// `programFolder` is where the helper programs and the boards folder are.
@@ -75,7 +76,6 @@ private:
     Fl_Box* status_ = nullptr;
     Fl_Progress* progress_ = nullptr;
 
-    /// Declared last so that it is destroyed first: it waits for the test to stop.
     std::jthread worker_;
 };
 

@@ -27,7 +27,7 @@ public:
     CheckList(int x, int y, int width, int height) : Fl_Widget(x, y, width, height) {}
 
     void setReport(const Report* report) {
-        message_ = "Escolha uma placa e um modelo e clique em Testar.";
+        message_ = "Choose a board and a model, and click Test.";
         hasReport_ = report != nullptr;
         if (report) {
             checks_ = report->checks;
@@ -94,34 +94,33 @@ private:
 };
 
 TestPage::TestPage(const PageArea& area)
-    : Fl_Group(area.x, area.y, area.width, area.height, "Teste") {
+    : Fl_Group(area.x, area.y, area.width, area.height, "Test") {
     const int left = area.x + MARGIN;
     const int width = area.width - 2 * MARGIN;
     int top = area.y + MARGIN;
 
-    auto* modelBox = new GroupBox(left, top, width, 50, "Modelo");
-    model_ =
-        new ValueField(left + MARGIN, top + 21, LABEL_WIDTH, width - 2 * MARGIN - 90, "Arquivo");
-    browse_ = new Fl_Button(left + width - MARGIN - 82, top + 19, 82, LINE_HEIGHT + 1, "Abrir...");
+    auto* modelBox = new GroupBox(left, top, width, 50, "Model");
+    model_ = new ValueField(left + MARGIN, top + 21, LABEL_WIDTH, width - 2 * MARGIN - 90, "File");
+    browse_ = new Fl_Button(left + width - MARGIN - 82, top + 19, 82, LINE_HEIGHT + 1, "Open...");
     modelBox->end();
 
     top += 58;
-    auto* conditionsBox = new GroupBox(left, top, width, 78, "Condições");
+    auto* conditionsBox = new GroupBox(left, top, width, 78, "Conditions");
     const int inputTop = top + 21;
-    ram_ = new Fl_Choice(left + 90, inputTop, 90, LINE_HEIGHT, "Memória RAM");
-    imageSize_ = new Fl_Int_Input(left + 300, inputTop, 60, LINE_HEIGHT, "Lado da imagem");
+    ram_ = new Fl_Choice(left + 90, inputTop, 90, LINE_HEIGHT, "RAM");
+    imageSize_ = new Fl_Int_Input(left + 300, inputTop, 60, LINE_HEIGHT, "Image side");
     imageSize_->value("224");
-    imageSize_->tooltip("Em pixels. Vale para modelos que aceitam imagens de qualquer tamanho.");
+    imageSize_->tooltip("In pixels. Applies to models that accept images of any size.");
     acceptedMilliseconds_ = new Fl_Int_Input(left + width - MARGIN - 70, inputTop, 70, LINE_HEIGHT,
-                                             "Tempo máximo (ms)");
+                                             "Maximum time (ms)");
     acceptedMilliseconds_->value("1000");
     emulate_ = new Fl_Check_Button(left + MARGIN, top + 48, width - 2 * MARGIN, LINE_HEIGHT,
-                                   "Emular o processador (precisa do Docker aberto)");
+                                   "Emulate the processor (needs Docker running)");
     conditionsBox->end();
 
     top += 86;
     const int resultHeight = area.y + area.height - MARGIN - top;
-    auto* resultBox = new GroupBox(left, top, width, resultHeight, "Resultado");
+    auto* resultBox = new GroupBox(left, top, width, resultHeight, "Result");
     checks_ = new CheckList(left + MARGIN, top + 20, width - 2 * MARGIN, resultHeight - 30);
     resultBox->end();
     resultBox->resizable(checks_);
@@ -151,7 +150,7 @@ void TestPage::showModel(const std::string& path) { model_->setText(path); }
 
 void TestPage::showReport(const Report* report) { checks_->setReport(report); }
 
-void TestPage::showTesting() { checks_->setMessage("Testando..."); }
+void TestPage::showTesting() { checks_->setMessage("Testing..."); }
 
 int TestPage::ramMb() const {
     if (ramOptionsMb_.empty()) return 0;

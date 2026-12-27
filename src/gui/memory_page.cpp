@@ -64,8 +64,8 @@ private:
         fl_color(fits ? colors::MODEL : colors::PROBLEM);
         fl_rectf(x() + 2 + reservedWidth, barTop + 2, modelWidth, BAR_HEIGHT - 4);
 
-        const std::string amount = "modelo: " + formatBytes(memory.modelBytes) + " de " +
-                                   formatBytes(memory.availableBytes()) + " livres";
+        const std::string amount = "model: " + formatBytes(memory.modelBytes) + " of " +
+                                   formatBytes(memory.availableBytes()) + " free";
         fl_color(FL_BLACK);
         fl_font(FL_HELVETICA, TEXT_SIZE);
         fl_draw(amount.c_str(), x(), top, w(), 16, FL_ALIGN_RIGHT, nullptr, 0);
@@ -74,7 +74,7 @@ private:
     void drawLegend(int top) const {
         int left = x();
         const std::pair<Fl_Color, const char*> entries[] = {
-            {RESERVED, "já ocupada"}, {colors::MODEL, "modelo"}, {FL_WHITE, "livre"}};
+            {RESERVED, "already used"}, {colors::MODEL, "model"}, {FL_WHITE, "free"}};
         fl_font(FL_HELVETICA, TEXT_SIZE);
         for (const auto& [color, text] : entries) {
             fl_draw_box(FL_THIN_DOWN_BOX, left, top, 12, 12, color);
@@ -136,7 +136,7 @@ private:
         }
         fl_color(colors::GRAPH);
         fl_font(FL_HELVETICA, TEXT_SIZE);
-        const std::string peak = "pico: " + formatBytes(largest);
+        const std::string peak = "peak: " + formatBytes(largest);
         fl_draw(peak.c_str(), x() + 8, y() + 16);
     }
 
@@ -144,23 +144,23 @@ private:
 };
 
 MemoryPage::MemoryPage(const PageArea& area)
-    : Fl_Group(area.x, area.y, area.width, area.height, "Memória") {
+    : Fl_Group(area.x, area.y, area.width, area.height, "Memory") {
     const int left = area.x + MARGIN;
     const int width = area.width - 2 * MARGIN;
     const int top = area.y + MARGIN;
 
-    auto* barsBox = new GroupBox(left, top, width, 152, "Memórias da placa");
+    auto* barsBox = new GroupBox(left, top, width, 152, "The board's memories");
     bars_ = new MemoryBars(left + MARGIN, top + 20, width - 2 * MARGIN, 124);
     barsBox->end();
 
     const int graphTop = top + 162;
     const int graphHeight = area.y + area.height - MARGIN - graphTop;
     auto* graphBox =
-        new GroupBox(left, graphTop, width, graphHeight, "Memória de trabalho, camada por camada");
+        new GroupBox(left, graphTop, width, graphHeight, "Working memory, layer by layer");
     graph_ =
         new LayerMemoryGraph(left + MARGIN, graphTop + 20, width - 2 * MARGIN, graphHeight - 56);
     heaviest_ = new ValueField(left + MARGIN, graphTop + graphHeight - 30, 90, width - 2 * MARGIN,
-                               "Mais pesada");
+                               "Heaviest");
     graphBox->end();
     graphBox->resizable(graph_);
 
@@ -173,10 +173,10 @@ void MemoryPage::showReport(const Report* report) {
     graph_->setModel(report ? report->model : std::nullopt);
 
     const Layer* heaviest = report && report->model ? report->model->heaviestLayer() : nullptr;
-    heaviest_->setText(heaviest
-                           ? heaviest->operation + ", saída " + formatShape(heaviest->outputShape) +
-                                 ", " + formatBytes(heaviest->workingBytes())
-                           : "");
+    heaviest_->setText(heaviest ? heaviest->operation + ", output " +
+                                      formatShape(heaviest->outputShape) + ", " +
+                                      formatBytes(heaviest->workingBytes())
+                                : "");
 }
 
 }
