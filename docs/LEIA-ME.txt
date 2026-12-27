@@ -1,0 +1,29 @@
+BOARDCHECK
+Testa se um modelo de IA roda em uma placa que você não tem em mãos.
+
+COMO USAR
+1. Abra boardcheck.exe. Não precisa instalar.
+2. Escolha a placa na lista.
+3. Clique em Modelo e abra um arquivo .onnx (Raspberry Pi) ou .tflite (ESP32, STM32).
+   Também dá para arrastar o arquivo para a janela.
+4. Clique em Testar.
+
+Para conferir se a placa roda todas as instruções do modelo, marque "Emular o processador".
+Isso precisa do Docker Desktop aberto. O resto funciona sem ele.
+
+COMO TER A CONFIG DE OUTRA PLACA
+- Com a placa em mãos (Linux ARM de 64 bits): copie a pasta arm64 para ela e, nela, rode
+     chmod +x boardcheck-calibrate
+     ./boardcheck-calibrate "Nome da placa"
+  Traga para o PC o arquivo .yaml que ele gerar e clique em Importar.
+- Só com a ficha técnica: clique em Nova e preencha os campos.
+- Escrevendo o arquivo: copie um exemplo da pasta boards, troque os valores e clique em Importar.
+O README do projeto diz onde achar cada valor.
+
+SE O WINDOWS AVISAR QUE O PROGRAMA É DESCONHECIDO
+O programa não tem assinatura digital. Clique em "Mais informações" e "Executar assim mesmo",
+ou compile você mesmo a partir do código-fonte.
+
+SE O TESTE DE .ONNX NÃO ABRIR
+Instale o "Microsoft Visual C++ Redistributable" (x64), do site da Microsoft. O ONNX Runtime
+depende dele.
