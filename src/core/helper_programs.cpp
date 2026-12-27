@@ -43,7 +43,7 @@ ProcessResult runHelper(const std::vector<std::string>& command, std::chrono::se
         return result;
     } catch (const ProcessNotStarted& error) {
         throw VerificationError(std::string(error.what()) +
-                                ". Confira se todos os arquivos do BoardCheck estão na pasta.");
+                                ". Check that all of BoardCheck's files are in the folder.");
     }
 }
 

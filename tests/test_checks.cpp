@@ -32,7 +32,7 @@ TEST_CASE("speed compares the whole range with the limit") {
     CHECK(speedStatus(between(0.2, 0.9)) == Status::Ok);
     CHECK(speedStatus(between(0.9, 1.1)) == Status::Warning);
     CHECK(speedStatus(between(1.1, 2.0)) == Status::Problem);
-    CHECK(checkSpeed(std::nullopt, 1.0, "sem medições").status == Status::Warning);
+    CHECK(checkSpeed(std::nullopt, 1.0, "no measurements").status == Status::Warning);
 }
 
 TEST_CASE("answers are compared output by output, relative to the largest value of each") {

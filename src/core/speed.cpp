@@ -52,9 +52,9 @@ TimeEstimate CalibratedSpeed::estimate(const ModelDescription& model) const {
     double expected = overheadSeconds;
     for (const Layer& layer : model.layers) expected += layerSeconds(layer);
 
-    const std::string basis = "Cobriu " + percentText(confidence) + " de " +
-                              std::to_string(intervalNetworks) +
-                              " redes de teste da placa; redes bem diferentes podem escapar.";
+    const std::string basis =
+        "Covered " + percentText(confidence) + " of " + std::to_string(intervalNetworks) +
+        " test networks on the board; very different networks may fall outside.";
     return {expected / intervalFactor, expected, expected * intervalFactor, basis};
 }
 
@@ -74,13 +74,13 @@ TimeEstimate ReferenceSpeed::estimate(const ModelDescription& model) const {
     if (error) {
         const double factor = std::exp(*error);
         return {expected / factor, expected, expected * factor,
-                "Faixa de cerca de " + percentText(REFERENCE_CONFIDENCE) + ", a partir de " +
-                    count + " modelos medidos e publicados para esta placa."};
+                "Range of about " + percentText(REFERENCE_CONFIDENCE) + ", from " + count +
+                    " models measured and published for this board."};
     }
 
     const auto [least, most] = std::ranges::minmax(logTimesPerMac);
     return {macs * std::exp(least) / margin, expected, macs * std::exp(most) * margin,
-            "Ordem de grandeza. Modelos de referência para esta placa: " + count + "."};
+            "Order of magnitude. Reference models for this board: " + count + "."};
 }
 
 TimeEstimate estimateTime(const SpeedProfile& profile, const ModelDescription& model) {

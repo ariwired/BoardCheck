@@ -14,17 +14,14 @@ namespace {
 
 using namespace std::chrono_literals;
 
-/// Any ARM64 Linux with glibc works: the probe and ONNX Runtime come with BoardCheck.
 constexpr const char* EMULATION_IMAGE = "debian:trixie-slim";
 constexpr const char* ARM_PLATFORM = "linux/arm64";
 constexpr const char* ANSWERS_FILE = "board.bin";
 
 constexpr auto DOCKER_COMMAND_TIMEOUT = 30s;
 constexpr auto DOWNLOAD_TIMEOUT = 5min;
-/// Emulation translates every instruction, so a large model can take many minutes.
 constexpr auto EMULATION_TIMEOUT = 45min;
 
-/// Exit codes returned by Docker. 128 + n means that signal n ended the program.
 constexpr long DOCKER_CANNOT_START = 125;
 constexpr long ILLEGAL_INSTRUCTION = 128 + 4;
 constexpr long KILLED = 128 + 9;
@@ -35,28 +32,29 @@ void requireDocker(const VerificationContext& context) {
         result = runProcess({"docker", "info"}, DOCKER_COMMAND_TIMEOUT, context.stop);
     } catch (const ProcessNotStarted&) {
         throw VerificationError(
-            "Para emular o processador, instale o Docker Desktop. "
-            "Sem ele, desmarque \"Emular o processador\" e teste o resto.");
+            "To emulate the processor, install Docker Desktop. "
+            "Without it, clear \"Emulate the processor\" and test the rest.");
     }
     if (context.stop.stop_requested()) throw VerificationCancelled();
     if (!result.succeeded()) {
         throw VerificationError(
-            "O Docker não está respondendo. Abra o Docker Desktop e tente de "
-            "novo, ou desmarque \"Emular o processador\".");
+            "Docker is not responding. Open Docker Desktop and try again, "
+            "or clear \"Emulate the processor\".");
     }
 }
 
-/// Done before the test, so that the first download does not count as test time.
+/// Done before the test, so that the first download does not count as test time. Any ARM64 Linux
+/// with glibc works as the image, because the probe and ONNX Runtime come with BoardCheck.
 void downloadImageOnce(const VerificationContext& context) {
     const ProcessResult inspection =
         runHelper({"docker", "image", "inspect", EMULATION_IMAGE}, DOCKER_COMMAND_TIMEOUT, context);
     if (inspection.succeeded()) return;
 
-    context.onProgress("Baixando o Linux da placa (só na primeira vez)");
+    context.onProgress("Downloading the board's Linux (first time only)");
     const ProcessResult download = runHelper(
         {"docker", "pull", "--platform", ARM_PLATFORM, EMULATION_IMAGE}, DOWNLOAD_TIMEOUT, context);
     if (!download.succeeded()) {
-        throw VerificationError("Não consegui baixar o Linux da placa:\n" + download.errors);
+        throw VerificationError("Could not download the board's Linux:\n" + download.errors);
     }
 }
 
@@ -103,7 +101,8 @@ std::vector<std::string> emulationCommand(const VerificationRequest& request,
 }
 
 /// Kills the container by its name when the test stops, because ending the "docker run" command
-/// does not end the container.
+/// does not end the container. The time limit is long because emulation translates every
+/// instruction.
 ProcessResult runEmulatedProbe(const VerificationRequest& request,
                                const std::filesystem::path& workFolder,
                                const VerificationContext& context) {
@@ -115,31 +114,32 @@ ProcessResult runEmulatedProbe(const VerificationRequest& request,
     }
     if (context.stop.stop_requested()) throw VerificationCancelled();
     if (result.exitCode == DOCKER_CANNOT_START) {
-        throw VerificationError("O Docker não iniciou o teste:\n" + result.errors);
+        throw VerificationError("Docker did not start the test:\n" + result.errors);
     }
     return result;
 }
 
+/// Docker returns 128 + n when signal n ended the program.
 std::string explainFailure(const ProcessResult& result) {
-    if (!result.exitCode) return "O modelo não terminou dentro do tempo limite do teste.";
+    if (!result.exitCode) return "The model did not finish within the test's time limit.";
     if (result.exitCode == ILLEGAL_INSTRUCTION) {
-        return "Usa uma instrução que este processador não tem (Illegal instruction).";
+        return "It uses an instruction that this processor does not have (Illegal instruction).";
     }
     if (result.exitCode == KILLED) {
-        return "Faltou memória: o sistema encerrou o modelo antes de ele responder.";
+        return "Out of memory: the system ended the model before it answered.";
     }
-    return "O modelo parou com erro. Veja os detalhes técnicos no relatório.";
+    return "The model stopped with an error. See the technical details in the report.";
 }
 
 Check checkEmulatedCpu(const std::string& cpu, int partThatRan) {
-    const std::string title = "Processador";
+    const std::string title = "Processor";
     const auto expected = std::ranges::find(EMULATED_CPUS, cpu, &EmulatedCpu::name);
     if (partThatRan == expected->part) {
-        return {title, Status::Ok, "Carregou e respondeu em um " + cpu + " emulado."};
+        return {title, Status::Ok, "Loaded and answered on an emulated " + cpu + "."};
     }
     return {title, Status::Warning,
-            "Rodou, mas este Docker não imitou o " + cpu +
-                ". Pode haver instruções que a placa não tem."};
+            "It ran, but this Docker did not imitate the " + cpu +
+                ". It may use instructions that the board does not have."};
 }
 
 }
@@ -149,14 +149,14 @@ EmulationResult checkOnEmulatedCpu(const VerificationRequest& request,
                                    const std::filesystem::path& workFolder,
                                    const VerificationContext& context) {
     const std::string& cpu = request.board.linux()->cpu;
-    context.onProgress("Preparando o Docker");
+    context.onProgress("Preparing Docker");
     requireDocker(context);
     downloadImageOnce(context);
 
-    context.onProgress("Rodando no " + cpu + " emulado (modelos grandes levam minutos)");
+    context.onProgress("Running on the emulated " + cpu + " (large models take minutes)");
     const ProcessResult result = runEmulatedProbe(request, workFolder, context);
     if (!result.succeeded()) {
-        return {{{"Processador", Status::Problem, explainFailure(result)}}, result.errors};
+        return {{{"Processor", Status::Problem, explainFailure(result)}}, result.errors};
     }
 
     const ProbeMeasurement board = readMeasurement(result.output, workFolder / ANSWERS_FILE);

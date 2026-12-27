@@ -11,13 +11,13 @@ namespace boardcheck {
 
 namespace {
 
-/// Above this share of the free memory, little is left for the camera, images and user program.
 constexpr double COMFORTABLE_MEMORY_FRACTION = 0.7;
-/// Differences up to this size come from how each processor rounds numbers.
 constexpr double ACCEPTED_RELATIVE_DIFFERENCE = 0.01;
 
-constexpr const char* RAM_TITLE = "Memória RAM";
+constexpr const char* RAM_TITLE = "RAM";
 
+/// Above the comfortable share of the free memory, little is left for the camera, the images and
+/// the user's program, so the model fits with a warning.
 Status ramStatus(const MemoryUse& ram) {
     const double fraction =
         static_cast<double>(ram.modelBytes) / static_cast<double>(ram.availableBytes());
@@ -26,8 +26,8 @@ Status ramStatus(const MemoryUse& ram) {
 }
 
 std::string describeMemory(const MemoryUse& memory) {
-    return "Precisa de " + formatBytes(memory.modelBytes) + " e há " +
-           formatBytes(memory.availableBytes()) + " livres.";
+    return "Needs " + formatBytes(memory.modelBytes) + ", with " +
+           formatBytes(memory.availableBytes()) + " free.";
 }
 
 /// Largest gap between two sets of values, relative to the largest expected value. When every
@@ -57,7 +57,7 @@ double largestDifference(const ModelAnswers& pc, const ModelAnswers& board) {
 
 Check checkFlash(const MemoryUse& flash) {
     const bool fits = flash.modelBytes <= flash.availableBytes();
-    return {"Memória flash", fits ? Status::Ok : Status::Problem, describeMemory(flash)};
+    return {"Flash memory", fits ? Status::Ok : Status::Problem, describeMemory(flash)};
 }
 
 Check checkRam(const MemoryUse& ram) { return {RAM_TITLE, ramStatus(ram), describeMemory(ram)}; }
@@ -68,46 +68,48 @@ Check checkMicrocontrollerRam(const MemoryUse& ram, const MicrocontrollerSpec& s
     if (!fitsOnlyOutside) return checkRam(ram);
     return {RAM_TITLE, Status::Warning,
             describeMemory(ram) +
-                " Só cabe na RAM externa (PSRAM), que é mais lenta: "
-                "o tempo real vai passar do previsto."};
+                " It only fits in the external RAM (PSRAM), which is slower: "
+                "the real time will be longer than predicted."};
 }
 
 Check checkSpeed(const std::optional<TimeEstimate>& time, double acceptedSeconds,
                  const std::string& reasonForNoEstimate) {
-    const std::string title = "Velocidade";
-    if (!time) return {title, Status::Warning, "Sem previsão: " + reasonForNoEstimate};
+    const std::string title = "Speed";
+    if (!time) return {title, Status::Warning, "No prediction: " + reasonForNoEstimate};
 
-    const std::string expected = "Deve levar entre " + formatSeconds(time->fastestSeconds) + " e " +
-                                 formatSeconds(time->slowestSeconds) + " por imagem";
-    const std::string limit = "seu limite de " + formatSeconds(acceptedSeconds) + ".";
+    const std::string expected = "Should take between " + formatSeconds(time->fastestSeconds) +
+                                 " and " + formatSeconds(time->slowestSeconds) + " per image";
+    const std::string limit = "your limit of " + formatSeconds(acceptedSeconds) + ".";
     if (time->slowestSeconds <= acceptedSeconds) {
-        return {title, Status::Ok, expected + ", dentro do " + limit};
+        return {title, Status::Ok, expected + ", within " + limit};
     }
     if (time->fastestSeconds > acceptedSeconds) {
-        return {title, Status::Problem, expected + ", acima do " + limit};
+        return {title, Status::Problem, expected + ", above " + limit};
     }
-    return {title, Status::Warning, expected + ": pode passar do " + limit};
+    return {title, Status::Warning, expected + ": it may exceed " + limit};
 }
 
 Check checkSameAnswers(const ModelAnswers& pc, const ModelAnswers& board) {
-    const std::string title = "Mesma resposta";
+    const std::string title = "Same answer";
     if (pc.outputSizes != board.outputSizes) {
-        return {title, Status::Warning, "PC e placa devolveram números diferentes de resultados."};
+        return {title, Status::Warning,
+                "The PC and the board returned different numbers of results."};
     }
     const bool allFinite =
         std::ranges::all_of(board.values, [](double value) { return std::isfinite(value); });
     if (!allFinite) {
-        return {title, Status::Problem, "Uma saída na placa veio como NaN ou infinito."};
+        return {title, Status::Problem, "An output on the board came out as NaN or infinity."};
     }
 
     const double difference = largestDifference(pc, board);
     const std::string amount = formatPercent(difference);
     if (difference <= ACCEPTED_RELATIVE_DIFFERENCE) {
-        return {title, Status::Ok, "A maior diferença entre PC e placa foi de " + amount + "."};
+        return {title, Status::Ok,
+                "The largest difference between PC and board was " + amount + "."};
     }
     return {title, Status::Warning,
-            "As respostas diferem em até " + amount +
-                ". Meça a acurácia na placa antes de confiar no modelo."};
+            "The answers differ by up to " + amount +
+                ". Measure the accuracy on the board before trusting the model."};
 }
 
 }

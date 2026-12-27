@@ -12,10 +12,11 @@
 
 namespace boardcheck {
 
-/// What running the model on the imitated processor showed.
+/// What running the model on the imitated processor showed. `technicalLog` is the probe's error
+/// output, and stays empty if the model ran.
 struct EmulationResult {
     std::vector<Check> checks;
-    std::string technicalLog;  ///< The probe's error output. Empty if the model ran.
+    std::string technicalLog;
 };
 
 /// Only for Linux boards. `workFolder` must exist; the emulated board writes its answers there.

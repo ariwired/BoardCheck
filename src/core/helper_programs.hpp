@@ -15,10 +15,11 @@
 
 namespace boardcheck {
 
-/// What `boardcheck-probe run` measured, on the PC or on the emulated board.
+/// What `boardcheck-probe run` measured, on the PC or on the emulated board. `cpuPart` is the code
+/// of the processor that ran it, or zero on the PC.
 struct ProbeMeasurement {
     double modelMemoryMb = 0;
-    int cpuPart = 0;  ///< Which processor ran it. Zero on the PC.
+    int cpuPart = 0;
     ModelAnswers answers;
 };
 

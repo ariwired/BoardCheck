@@ -12,7 +12,7 @@ namespace {
 
 const std::string LINUX_BOARD = R"(
 kind: linux
-name: Placa de teste
+name: Test board
 cpu: cortex-a72
 ram_options_mb: [1024]
 system_reserved_mb: 256
@@ -20,7 +20,7 @@ system_reserved_mb: 256
 
 const std::string MICROCONTROLLER = R"(
 kind: microcontroller
-name: Chip de teste
+name: Test chip
 flash_kb: 4096
 firmware_flash_kb: 1024
 ram_kb: 320
@@ -59,19 +59,19 @@ TEST_CASE("a broken config says what to fix") {
         CHECK(problemIn(config).find(text) != std::string::npos);
     };
     mentions("a: [", "YAML");
-    mentions("- item", "campos");
-    mentions("name: Sem tipo", "kind: campo obrigatório");
-    mentions(LINUX_BOARD + "velocidade: 3", "velocidade: campo desconhecido");
-    mentions(replaced(LINUX_BOARD, "cortex-a72", "pentium"), "cpu: valor não aceito");
+    mentions("- item", "fields");
+    mentions("name: No kind", "kind: required field");
+    mentions(LINUX_BOARD + "velocity: 3", "velocity: unknown field");
+    mentions(replaced(LINUX_BOARD, "cortex-a72", "pentium"), "cpu: value not accepted");
     mentions(replaced(LINUX_BOARD, "[1024]", "[]"), "ram_options_mb");
-    mentions(replaced(LINUX_BOARD, "[1024]", "[muito]"), "ram_options_mb: precisa ser uma lista");
-    mentions(replaced(LINUX_BOARD, "256", "2048"), "system_reserved_mb: precisa ser menor");
-    mentions(replaced(LINUX_BOARD, "256", "-1"), "system_reserved_mb: precisa ser no mínimo 0");
-    mentions(replaced(MICROCONTROLLER, "320", "320.5"), "ram_kb: precisa ser um número inteiro");
+    mentions(replaced(LINUX_BOARD, "[1024]", "[plenty]"), "ram_options_mb: must be a list");
+    mentions(replaced(LINUX_BOARD, "256", "2048"), "system_reserved_mb: must be less");
+    mentions(replaced(LINUX_BOARD, "256", "-1"), "system_reserved_mb: must be at least 0");
+    mentions(replaced(MICROCONTROLLER, "320", "320.5"), "ram_kb: must be a whole number");
     mentions(replaced(MICROCONTROLLER, "160", "320"), "firmware_ram_kb");
-    mentions(LINUX_BOARD + "speed: {method: chute}", "speed.method");
+    mentions(LINUX_BOARD + "speed: {method: guess}", "speed.method");
     mentions(LINUX_BOARD + "speed: {method: references, source: a, margin: 1, references: [{}]}",
-             "speed.references.0.model: campo obrigatório");
+             "speed.references.0.model: required field");
 }
 
 TEST_CASE("writing and reading back returns the same board") {
@@ -80,7 +80,7 @@ TEST_CASE("writing and reading back returns the same board") {
     }
     Board calibrated = parseBoard(LINUX_BOARD);
     CalibratedSpeed speed;
-    speed.source = "teste";
+    speed.source = "test";
     speed.confidence = 0.95;
     speed.intervalFactor = 1.5;
     speed.intervalNetworks = 30;
@@ -95,7 +95,7 @@ TEST_CASE("writing and reading back returns the same board") {
 
 TEST_CASE("importing stores the board and never replaces a different one") {
     const TemporaryFolder source, library;
-    const auto file = source.path() / "placa.yaml";
+    const auto file = source.path() / "board.yaml";
     std::ofstream(file) << LINUX_BOARD;
     importBoard(file, library.path());
     CHECK_NOTHROW(importBoard(file, library.path()));
@@ -108,16 +108,16 @@ TEST_CASE("importing stores the board and never replaces a different one") {
 TEST_CASE("one broken file does not hide the other boards") {
     const TemporaryFolder library;
     saveBoard(parseBoard(LINUX_BOARD), library.path());
-    std::ofstream(library.path() / "quebrada.yaml") << "name: Sem tipo";
+    std::ofstream(library.path() / "broken.yaml") << "name: No kind";
 
     const BoardLibrary loaded = loadBoards(library.path());
 
     CHECK(loaded.boards.size() == 1);
     REQUIRE(loaded.problems.size() == 1);
-    CHECK(loaded.problems[0].find("quebrada.yaml") == 0);
+    CHECK(loaded.problems[0].find("broken.yaml") == 0);
 }
 
 TEST_CASE("file names have no accents or symbols") {
     CHECK(boardFileName("Raspberry Pi 3 B+") == "raspberry-pi-3-b.yaml");
-    CHECK(boardFileName("???") == "placa.yaml");
+    CHECK(boardFileName("???") == "board.yaml");
 }

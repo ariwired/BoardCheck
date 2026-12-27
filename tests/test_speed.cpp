@@ -32,7 +32,7 @@ TEST_CASE("the calibrated prediction adds the fixed cost and each layer's cost")
 }
 
 TEST_CASE("with a single reference, the range is the config's margin") {
-    const ReferenceSpeed speed{"teste", {{"modelo", 10, 100}}, 2};
+    const ReferenceSpeed speed{"test", {{"model", 10, 100}}, 2};
 
     const TimeEstimate estimate = speed.estimate(modelWithMacs(10'000'000));
 
@@ -42,9 +42,9 @@ TEST_CASE("with a single reference, the range is the config's margin") {
 }
 
 TEST_CASE("with enough references, the range comes from their errors, equal on both sides") {
-    ReferenceSpeed speed{"teste", {}, 1};
+    ReferenceSpeed speed{"test", {}, 1};
     for (const double milliseconds : {80, 85, 90, 95, 100, 105, 110, 115, 120}) {
-        speed.references.push_back({"modelo", 10, milliseconds});
+        speed.references.push_back({"model", 10, milliseconds});
     }
 
     const TimeEstimate estimate = speed.estimate(modelWithMacs(10'000'000));

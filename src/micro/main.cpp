@@ -3,8 +3,9 @@
 ///
 ///   boardcheck-micro MODEL   -> layers and memory, as JSON
 ///
-/// The Windows package ships this program in 32 bits, like the microcontrollers. Pointers then
-/// have the same size, and the memory measured here is what the chip will need.
+/// The Windows package ships this program in 32 bits, like the microcontrollers. Pointers then have
+/// the same size, and the memory measured here is what the chip will need. On Windows, the entry
+/// point is wmain, which receives paths with accents undamaged.
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
@@ -30,25 +31,26 @@ namespace {
 
 using nlohmann::json;
 
-/// Far above the RAM of any microcontroller: if memory runs out here, the reason is another.
 constexpr std::size_t ARENA_BYTES = 64 * 1024 * 1024;
 constexpr std::align_val_t ARENA_ALIGNMENT{16};
 constexpr int SAMPLE_COUNT = 3;
-constexpr double RANDOM_RANGE = 4294967296.0;  ///< std::mt19937 returns integers below 2^32.
+constexpr double RANDOM_RANGE = 4294967296.0;
 
+/// Memory the model took. The persistent part is taken the whole time. The other holds the inputs
+/// and outputs of the layers, and is reused from one layer to the next.
 struct ArenaUse {
-    std::size_t persistentBytes;     ///< Taken the whole time.
-    std::size_t nonPersistentBytes;  ///< Layer inputs and outputs, reused.
+    std::size_t persistentBytes;
+    std::size_t nonPersistentBytes;
 };
 
 std::vector<std::uint8_t> readModel(const std::filesystem::path& path) {
     std::ifstream file(path, std::ios::binary);
-    if (!file) throw std::runtime_error("Não consegui abrir o modelo.");
+    if (!file) throw std::runtime_error("Could not open the model.");
     std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(file), {}};
 
     flatbuffers::Verifier verifier(bytes.data(), bytes.size());
     if (!tflite::VerifyModelBuffer(verifier)) {
-        throw std::runtime_error("O arquivo não é um modelo .tflite válido.");
+        throw std::runtime_error("The file is not a valid .tflite model.");
     }
     return bytes;
 }
@@ -122,6 +124,7 @@ bool usesInt8(const tflite::Model& model) {
     });
 }
 
+/// std::mt19937 returns integers below RANDOM_RANGE, so the division gives numbers from 0 to 1.
 void fillInputs(tflite::MicroInterpreter& interpreter, std::mt19937& random) {
     for (std::size_t index = 0; index < interpreter.inputs_size(); ++index) {
         TfLiteTensor* input = interpreter.input(index);
@@ -135,6 +138,8 @@ void fillInputs(tflite::MicroInterpreter& interpreter, std::mt19937& random) {
     }
 }
 
+/// The arena is far larger than the RAM of any microcontroller, so a failure here never means lack
+/// of memory.
 ArenaUse runModel(const tflite::Model& model) {
     boardcheck::OperationResolver resolver;
     boardcheck::registerAllOperations(resolver);
@@ -148,13 +153,13 @@ ArenaUse runModel(const tflite::Model& model) {
 
     tflite::MicroInterpreter interpreter(&model, resolver, allocator);
     if (interpreter.AllocateTensors() != kTfLiteOk) {
-        throw std::runtime_error("O TensorFlow Lite Micro não aceitou o modelo.");
+        throw std::runtime_error("TensorFlow Lite Micro did not accept the model.");
     }
     std::mt19937 random(0);
     for (int sample = 0; sample < SAMPLE_COUNT; ++sample) {
         fillInputs(interpreter, random);
         if (interpreter.Invoke() != kTfLiteOk) {
-            throw std::runtime_error("O modelo carregou, mas falhou ao rodar.");
+            throw std::runtime_error("The model loaded, but failed to run.");
         }
     }
     return {buffer->GetPersistentUsedBytes(), buffer->GetNonPersistentUsedBytes()};
@@ -182,7 +187,7 @@ json describeModel(const std::filesystem::path& path) {
 
 int runCommand(const std::vector<std::filesystem::path>& arguments) {
     if (arguments.size() != 2) {
-        std::cerr << "Uso: boardcheck-micro MODELO.tflite\n";
+        std::cerr << "Usage: boardcheck-micro MODEL.tflite\n";
         return 2;
     }
     std::cout << describeModel(arguments[1]).dump();
@@ -191,7 +196,6 @@ int runCommand(const std::vector<std::filesystem::path>& arguments) {
 
 }
 
-/// On Windows, wmain is the entry point that receives paths with accents undamaged.
 #ifdef _WIN32
 int wmain(int count, wchar_t** arguments) {
 #else
