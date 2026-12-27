@@ -1,0 +1,20 @@
+kind: linux
+name: Raspberry Pi 4
+cpu: cortex-a72
+ram_options_mb: [1024, 2048, 4096, 8192]
+system_reserved_mb: 512
+speed:
+  method: references
+  source: >-
+    YOLOv8 em ONNX: guia de Raspberry Pi da Ultralytics, 640 px.
+    Demais: benchmark/README.md do ncnn (Pi 4 a 1,8 GHz, 4 núcleos), com o tempo vezes 1,35,
+    que é a razão entre ONNX e ncnn do YOLOv8n no guia da Ultralytics.
+  margin: 1.2
+  references:
+    - {model: YOLOv8n, million_macs: 4372, milliseconds: 560}
+    - {model: YOLOv8s, million_macs: 14301, milliseconds: 1436}
+    - {model: ResNet18, million_macs: 1814, milliseconds: 166}
+    - {model: ResNet50, million_macs: 4089, milliseconds: 355}
+    - {model: MobileNetV2, million_macs: 301, milliseconds: 84}
+    - {model: EfficientNet-B0, million_macs: 386, milliseconds: 100}
+    - {model: ViT-B/32 384 px, million_macs: 13043, milliseconds: 2577}

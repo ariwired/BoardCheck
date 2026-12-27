@@ -1,0 +1,16 @@
+kind: linux
+name: Raspberry Pi Zero 2 W
+cpu: cortex-a53
+ram_options_mb: [512]
+system_reserved_mb: 200
+speed:
+  method: references
+  source: >-
+    benchmark/README.md do ncnn (Pi Zero 2 W a 1,0 GHz, 4 núcleos), com o tempo vezes 1,35 para
+    aproximar o ONNX Runtime. A razão foi medida no Pi 4, não no Zero 2 W.
+  margin: 1.4
+  references:
+    - {model: ResNet18, million_macs: 1814, milliseconds: 477}
+    - {model: ResNet50, million_macs: 4089, milliseconds: 1057}
+    - {model: MobileNetV2, million_macs: 301, milliseconds: 199}
+    - {model: EfficientNet-B0, million_macs: 386, milliseconds: 273}
