@@ -45,7 +45,7 @@ cp "$build"/arm64/bin/{boardcheck-probe,boardcheck-calibrate,libonnxruntime.so.1
 cp -r "$project/boards" "$package/boards"
 cp "$project/LICENSE" "$project/THIRD_PARTY.md" "$package/"
 cp -r "$build/windows/licenses" "$package/licenses"
-cp "$project/docs/LEIA-ME.txt" "$package/"
+cp "$project/docs/README.txt" "$package/"
 
 x86_64-w64-mingw32-strip "$package"/{boardcheck,boardcheck-probe,boardcheck-micro}.exe
 i686-w64-mingw32-strip "$package/boardcheck-micro32.exe"
