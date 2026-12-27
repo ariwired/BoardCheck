@@ -10,15 +10,15 @@ FILETYPE VFT_APP
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
-    BLOCK "041604B0"
+    BLOCK "040904B0"
     BEGIN
       VALUE "ProductName", "BoardCheck"
-      VALUE "FileDescription", "BoardCheck - teste de modelos de IA em placas"
+      VALUE "FileDescription", "BoardCheck - tests AI models on boards"
       VALUE "ProductVersion", "1.0.0"
     END
   END
   BLOCK "VarFileInfo"
   BEGIN
-    VALUE "Translation", 0x0416, 1200
+    VALUE "Translation", 0x0409, 1200
   END
 END

@@ -42,8 +42,8 @@ void applyTheme() {
     Fl::visible_focus(0);
 
     fl_ok = "OK";
-    fl_close = "Fechar";
-    fl_cancel = "Cancelar";
+    fl_close = "Close";
+    fl_cancel = "Cancel";
     fl_message_title_default("BoardCheck");
 }
 

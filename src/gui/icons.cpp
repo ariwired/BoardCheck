@@ -13,7 +13,6 @@ namespace {
 const std::string OPENING =
     R"(<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">)";
 
-/// Green board with chip, connector and tracks: the base of other icons.
 const std::string GREEN_BOARD = R"(
   <rect x="4" y="11" width="40" height="28" fill="#1f8a3b" stroke="#000000" stroke-width="1.5"/>
   <path d="M6 13 H42" stroke="#7fd694" stroke-width="1"/>

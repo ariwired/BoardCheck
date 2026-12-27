@@ -18,17 +18,20 @@ inline constexpr int TEXT_SIZE = 12;
 inline constexpr int LINE_HEIGHT = 22;
 inline constexpr int MARGIN = 10;
 
+/// The colors of the interface. FACE is the gray of Windows 2000, NAVY marks selections and values,
+/// FIELD is the background of read-only fields, MUTED is for secondary text, MODEL is what belongs
+/// to the model in the bars, and GRAPH is the green of the Task Manager.
 namespace colors {
-extern const Fl_Color FACE;   ///< Gray of Windows 2000.
-extern const Fl_Color NAVY;   ///< Selection and values.
-extern const Fl_Color FIELD;  ///< Background of read-only fields.
-extern const Fl_Color MUTED;  ///< Secondary text.
-extern const Fl_Color MODEL;  ///< What belongs to the model in bars.
+extern const Fl_Color FACE;
+extern const Fl_Color NAVY;
+extern const Fl_Color FIELD;
+extern const Fl_Color MUTED;
+extern const Fl_Color MODEL;
 extern const Fl_Color SKIPPED;
 extern const Fl_Color OK;
 extern const Fl_Color WARNING;
 extern const Fl_Color PROBLEM;
-extern const Fl_Color GRAPH;  ///< Green of the Task Manager's graph.
+extern const Fl_Color GRAPH;
 extern const Fl_Color GRAPH_GRID;
 }
 

@@ -16,43 +16,43 @@ namespace boardcheck::gui {
 
 namespace {
 
-constexpr int WIDTH = 420;
+constexpr int WIDTH = 455;
 constexpr int HEIGHT = 330;
-constexpr int LABEL_WIDTH = 190;
+constexpr int LABEL_WIDTH = 225;
 constexpr const char* SUGGESTED_CPU = "cortex-a72";
 
 class NewBoardDialog : public Fl_Double_Window {
 public:
-    NewBoardDialog() : Fl_Double_Window(WIDTH, HEIGHT, "Nova placa") {
+    NewBoardDialog() : Fl_Double_Window(WIDTH, HEIGHT, "New board") {
         const int width = WIDTH - 2 * MARGIN;
-        auto* identity = new GroupBox(MARGIN, MARGIN, width, 78, "Placa");
-        name_ = new Fl_Input(LABEL_WIDTH, 30, 210, LINE_HEIGHT, "Nome");
-        kind_ = new Fl_Choice(LABEL_WIDTH, 56, 210, LINE_HEIGHT, "Tipo");
-        kind_->add("Linux, ARM de 64 bits");
-        kind_->add("Microcontrolador");
+        auto* identity = new GroupBox(MARGIN, MARGIN, width, 78, "Board");
+        name_ = new Fl_Input(LABEL_WIDTH, 30, 210, LINE_HEIGHT, "Name");
+        kind_ = new Fl_Choice(LABEL_WIDTH, 56, 210, LINE_HEIGHT, "Kind");
+        kind_->add("Linux, 64-bit ARM");
+        kind_->add("Microcontroller");
         kind_->value(0);
         identity->end();
 
         const int top = 96;
-        linuxFields_ = new GroupBox(MARGIN, top, width, 184, "Placa com Linux");
-        cpu_ = new Fl_Choice(LABEL_WIDTH, top + 22, 210, LINE_HEIGHT, "Processador");
+        linuxFields_ = new GroupBox(MARGIN, top, width, 184, "Board with Linux");
+        cpu_ = new Fl_Choice(LABEL_WIDTH, top + 22, 210, LINE_HEIGHT, "Processor");
         for (const EmulatedCpu& cpu : EMULATED_CPUS) cpu_->add(cpu.name);
         cpu_->value(cpu_->find_index(SUGGESTED_CPU));
         linuxRam_ = addNumber(top + 48, "RAM (MB)", "4096");
-        linuxReserved_ = addNumber(top + 74, "RAM usada pelo sistema (MB)", "512");
+        linuxReserved_ = addNumber(top + 74, "RAM used by the system (MB)", "512");
         linuxFields_->end();
 
-        chipFields_ = new GroupBox(MARGIN, top, width, 184, "Microcontrolador");
+        chipFields_ = new GroupBox(MARGIN, top, width, 184, "Microcontroller");
         flash_ = addNumber(top + 22, "Flash (KB)", "4096");
-        firmwareFlash_ = addNumber(top + 48, "Flash usada pelo programa (KB)", "1024");
+        firmwareFlash_ = addNumber(top + 48, "Flash used by the program (KB)", "1024");
         ram_ = addNumber(top + 74, "RAM (KB)", "320");
-        firmwareRam_ = addNumber(top + 100, "RAM usada pelo programa (KB)", "160");
-        externalRam_ = addNumber(top + 126, "PSRAM, se houver (KB)", "0");
+        firmwareRam_ = addNumber(top + 100, "RAM used by the program (KB)", "160");
+        externalRam_ = addNumber(top + 126, "PSRAM, if any (KB)", "0");
         chipFields_->end();
         chipFields_->hide();
 
-        auto* create = new Fl_Return_Button(WIDTH - 210, HEIGHT - 36, 95, 26, "Criar");
-        auto* cancel = new Fl_Button(WIDTH - 105, HEIGHT - 36, 95, 26, "Cancelar");
+        auto* create = new Fl_Return_Button(WIDTH - 210, HEIGHT - 36, 95, 26, "Create");
+        auto* cancel = new Fl_Button(WIDTH - 105, HEIGHT - 36, 95, 26, "Cancel");
         onEvent(*kind_, [this] { showFieldsOfKind(); });
         onEvent(*create, [this] { finish(); });
         onEvent(*cancel, [this] { hide(); });
@@ -98,7 +98,7 @@ private:
             board_ = parseBoard(writeBoard(board));
             hide();
         } catch (const BoardConfigError& error) {
-            fl_alert("Confira os valores.\n%s", error.what());
+            fl_alert("Check the values.\n%s", error.what());
         }
     }
 

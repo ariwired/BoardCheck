@@ -1,5 +1,5 @@
 /// @file
-/// The "Nova placa" (new board) dialog: creates a config without editing a file.
+/// The "New board" dialog: creates a config without editing a file.
 #pragma once
 
 #include <optional>

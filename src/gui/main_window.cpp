@@ -117,18 +117,17 @@ void MainWindow::buildMenu(int top) {
             path, shortcut, [](Fl_Widget*, void* stored) { (*static_cast<Action*>(stored))(); },
             new Action(run), flags);
     };
-    addItem("&Arquivo/&Abrir modelo...", FL_COMMAND + 'o', &MainWindow::chooseModel);
-    addItem("&Arquivo/&Salvar relatório...", FL_COMMAND + 's', &MainWindow::saveReport,
-            FL_MENU_DIVIDER);
+    addItem("&File/&Open model...", FL_COMMAND + 'o', &MainWindow::chooseModel);
+    addItem("&File/&Save report...", FL_COMMAND + 's', &MainWindow::saveReport, FL_MENU_DIVIDER);
     menu->add(
-        "&Arquivo/Sai&r", FL_COMMAND + 'q',
+        "&File/&Quit", FL_COMMAND + 'q',
         [](Fl_Widget*, void* window) { static_cast<MainWindow*>(window)->hide(); }, this);
-    addItem("&Placa/&Nova...", FL_COMMAND + 'n', &MainWindow::createBoard);
-    addItem("&Placa/&Importar config...", FL_COMMAND + 'i', &MainWindow::chooseBoardFile,
+    addItem("&Board/&New...", FL_COMMAND + 'n', &MainWindow::createBoard);
+    addItem("&Board/&Import config...", FL_COMMAND + 'i', &MainWindow::chooseBoardFile,
             FL_MENU_DIVIDER);
-    addItem("&Placa/&Remover", 0, &MainWindow::removeSelectedBoard);
-    addItem("&Teste/&Testar", FL_F + 5, &MainWindow::startTest);
-    addItem("&Teste/&Parar", FL_Escape, &MainWindow::stopTest);
+    addItem("&Board/&Remove", 0, &MainWindow::removeSelectedBoard);
+    addItem("&Test/&Start", FL_F + 5, &MainWindow::startTest);
+    addItem("&Test/S&top", FL_Escape, &MainWindow::stopTest);
 }
 
 void MainWindow::buildToolbar(int top) {
@@ -151,17 +150,17 @@ void MainWindow::buildToolbar(int top) {
             if (!isTesting()) (this->*action)();
         };
     };
-    onEvent(*addTool(Icon::NewBoard, "Nova", "Descreve uma placa nova"),
+    onEvent(*addTool(Icon::NewBoard, "New", "Describes a new board"),
             whenIdle(&MainWindow::createBoard));
-    onEvent(*addTool(Icon::Import, "Importar", "Importa a config de uma placa (.yaml)"),
+    onEvent(*addTool(Icon::Import, "Import", "Imports a board's config (.yaml)"),
             whenIdle(&MainWindow::chooseBoardFile));
     left += MARGIN;
-    onEvent(*addTool(Icon::Model, "Modelo", "Abre um modelo .onnx ou .tflite"),
+    onEvent(*addTool(Icon::Model, "Model", "Opens an .onnx or .tflite model"),
             whenIdle(&MainWindow::chooseModel));
-    startButton_ = addTool(Icon::Start, "Testar", "Testa o modelo na placa (F5)");
+    startButton_ = addTool(Icon::Start, "Test", "Tests the model on the board (F5)");
     onEvent(*startButton_, [this] { isTesting() ? stopTest() : startTest(); });
     left += MARGIN;
-    onEvent(*addTool(Icon::Report, "Relatório", "Salva o resultado em um arquivo de texto"),
+    onEvent(*addTool(Icon::Report, "Report", "Saves the result to a text file"),
             whenIdle(&MainWindow::saveReport));
 
     auto* empty = new Fl_Box(left, top, WIDTH - left - 1, TOOLBAR_HEIGHT - 2);
@@ -191,7 +190,7 @@ void MainWindow::buildPages(const PageArea& area) {
 
 void MainWindow::buildStatusBar(int top) {
     auto* bar = new Fl_Group(0, top, WIDTH, STATUS_HEIGHT);
-    status_ = new Fl_Box(4, top + 2, WIDTH - PROGRESS_WIDTH - 12, STATUS_HEIGHT - 5, "Pronta");
+    status_ = new Fl_Box(4, top + 2, WIDTH - PROGRESS_WIDTH - 12, STATUS_HEIGHT - 5, "Ready");
     status_->box(FL_THIN_DOWN_BOX);
     status_->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_CLIP);
     status_->labelsize(TEXT_SIZE);
@@ -223,7 +222,7 @@ void MainWindow::openFile(const std::filesystem::path& path) {
     if (extension == ".yaml" || extension == ".yml") return importBoardFile(path);
     if (extension == ".pt" || extension == ".pth") {
         fl_alert(
-            "O BoardCheck lê .onnx e .tflite.\n\nPara converter um modelo YOLO:\n"
+            "BoardCheck reads .onnx and .tflite.\n\nTo convert a YOLO model:\n"
             "yolo export model=%s format=onnx",
             pathToUtf8(path.filename()).c_str());
         return;
@@ -236,7 +235,7 @@ void MainWindow::openFile(const std::filesystem::path& path) {
 void MainWindow::reloadBoards(const std::string& selectedName) {
     BoardLibrary library = loadBoards(boardsFolder());
     if (!library.problems.empty()) {
-        std::string message = "Ignorei estas configs:\n";
+        std::string message = "These configs were skipped:\n";
         for (const std::string& problem : library.problems) message += "\n" + problem;
         fl_alert("%s", message.c_str());
     }
@@ -271,13 +270,13 @@ void MainWindow::createBoard() {
         saveBoard(*board, boardsFolder());
         reloadBoards(board->name);
     } catch (const BoardConfigError& error) {
-        fl_alert("Não criei a placa.\n%s", error.what());
+        fl_alert("The board was not created.\n%s", error.what());
     }
 }
 
 void MainWindow::chooseBoardFile() {
-    const auto path = askForFile(Fl_Native_File_Chooser::BROWSE_FILE,
-                                 "Importar a config de uma placa", "Config de placa\t*.{yaml,yml}");
+    const auto path = askForFile(Fl_Native_File_Chooser::BROWSE_FILE, "Import a board's config",
+                                 "Board config\t*.{yaml,yml}");
     if (path) importBoardFile(*path);
 }
 
@@ -285,17 +284,17 @@ void MainWindow::importBoardFile(const std::filesystem::path& path) {
     try {
         const Board board = importBoard(path, boardsFolder());
         reloadBoards(board.name);
-        status_->copy_label(("Importei " + board.name).c_str());
+        status_->copy_label(("Imported " + board.name).c_str());
     } catch (const BoardConfigError& error) {
-        fl_alert("Não importei %s.\n%s", pathToUtf8(path.filename()).c_str(), error.what());
+        fl_alert("%s was not imported.\n%s", pathToUtf8(path.filename()).c_str(), error.what());
     }
 }
 
 void MainWindow::removeSelectedBoard() {
     const Board* board = boardList_->selected();
     if (!board) return;
-    const int answer = fl_choice("Remover a config de %s?\nO arquivo dela será apagado.",
-                                 "Cancelar", "Remover", nullptr, board->name.c_str());
+    const int answer = fl_choice("Remove the config of %s?\nIts file will be deleted.", "Cancel",
+                                 "Remove", nullptr, board->name.c_str());
     if (answer != 1) return;
     removeBoard(*board, boardsFolder());
     reloadBoards();
@@ -305,24 +304,23 @@ void MainWindow::chooseModel() {
     const Board* board = boardList_->selected();
     const std::string extension = board ? acceptedExtensions(*board).front() : ".onnx";
     const std::string filter =
-        "Modelo para esta placa\t*" + extension + "\nTodos os modelos\t*.{onnx,tflite}";
-    const auto path =
-        askForFile(Fl_Native_File_Chooser::BROWSE_FILE, "Abrir modelo", filter.c_str());
+        "Model for this board\t*" + extension + "\nAll models\t*.{onnx,tflite}";
+    const auto path = askForFile(Fl_Native_File_Chooser::BROWSE_FILE, "Open model", filter.c_str());
     if (path) openFile(*path);
 }
 
 void MainWindow::saveReport() {
     if (!report_) {
-        fl_message("Faça um teste antes: ainda não há resultado para salvar.");
+        fl_message("Run a test first: there is no result to save yet.");
         return;
     }
-    const auto path = askForFile(Fl_Native_File_Chooser::BROWSE_SAVE_FILE, "Salvar relatório",
-                                 "Texto\t*.txt", "relatorio-boardcheck.txt");
+    const auto path = askForFile(Fl_Native_File_Chooser::BROWSE_SAVE_FILE, "Save report",
+                                 "Text\t*.txt", "boardcheck-report.txt");
     if (!path) return;
     std::ofstream file(*path, std::ios::binary);
     file << writeReport(*report_, *boardList_->selected(), pathToUtf8(modelPath_.filename()));
     file.close();
-    if (!file) fl_alert("Não consegui gravar em %s.", pathToUtf8(*path).c_str());
+    if (!file) fl_alert("Could not write to %s.", pathToUtf8(*path).c_str());
 }
 
 void MainWindow::startTest() {
@@ -331,7 +329,7 @@ void MainWindow::startTest() {
     if (modelPath_.empty()) return chooseModel();
     const std::vector<std::string> extensions = acceptedExtensions(*board);
     if (std::ranges::find(extensions, modelPath_.extension().string()) == extensions.end()) {
-        fl_alert("%s roda modelos %s.\nO arquivo aberto é %s.", board->name.c_str(),
+        fl_alert("%s runs %s models.\nThe open file is %s.", board->name.c_str(),
                  extensions.front().c_str(), pathToUtf8(modelPath_.filename()).c_str());
         return;
     }
@@ -346,7 +344,7 @@ void MainWindow::startTest() {
     testPage_->showTesting();
     boardList_->setVerdict(board->name, std::nullopt);
     boardList_->deactivate();
-    startButton_->copy_label("Parar");
+    startButton_->copy_label("Stop");
     startButton_->image(gui::icon(Icon::Stop, TOOL_ICON_SIZE));
     Fl::add_timeout(ANIMATION_SECONDS, animateProgress, progress_);
 
@@ -354,21 +352,21 @@ void MainWindow::startTest() {
         const VerificationContext context{
             programFolder_, [this](const std::string& step) { reportProgress(step); }, stop};
         try {
-            deliver(verify(request, context), "Teste concluído");
+            deliver(verify(request, context), "Test finished");
         } catch (const VerificationCancelled&) {
-            deliver(std::nullopt, "Teste interrompido");
+            deliver(std::nullopt, "Test stopped");
         } catch (const std::exception& error) {
             const std::string message = error.what();
             runOnWindowThread(
-                [message] { fl_alert("Não consegui testar.\n\n%s", message.c_str()); });
-            deliver(std::nullopt, "O teste não terminou");
+                [message] { fl_alert("Could not run the test.\n\n%s", message.c_str()); });
+            deliver(std::nullopt, "The test did not finish");
         }
     });
 }
 
 void MainWindow::stopTest() {
     if (!isTesting()) return;
-    status_->copy_label("Parando...");
+    status_->copy_label("Stopping...");
     worker_.request_stop();
 }
 
@@ -387,7 +385,7 @@ void MainWindow::finishTest(std::optional<Report> report, const std::string& mes
     worker_ = std::jthread();
     Fl::remove_timeout(animateProgress, progress_);
     progress_->value(0);
-    startButton_->copy_label("Testar");
+    startButton_->copy_label("Test");
     startButton_->image(gui::icon(Icon::Start, TOOL_ICON_SIZE));
     startButton_->redraw();
     boardList_->activate();
