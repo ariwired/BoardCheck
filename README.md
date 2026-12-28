@@ -238,9 +238,9 @@ ViT-B/16, in a round in which it took almost twice as long as in the other two.
 
 **A physical board has yet to be checked.** Built on Windows 11, the program passed its tests and ran
 `.tflite` and `.onnx` models, the latter also on the emulated processor. The Windows package, which is
-built on Linux, was only tested on Wine, and its 32-bit probe (`boardcheck-micro32.exe`), on the Linux
-version. If that probe does not open, BoardCheck uses the 64-bit one, which counts a little more
-memory.
+built on Linux, ran the same kinds of model on Windows 11. It measures microcontrollers with a 32-bit
+probe (`boardcheck-micro32.exe`). If that probe does not open, BoardCheck uses the 64-bit one, which
+counts a little more memory.
 
 ## Building
 
